@@ -47,3 +47,16 @@ export async function buildDays(t: Parameters<typeof planFacts>[0]): Promise<{ d
   }
   return { byGemini, days: drafted.map((d, n) => (t.days[n]?.description ? t.days[n] : { title: t.days[n]?.title || d.title, description: d.description })) };
 }
+
+type Trip = Parameters<typeof planFacts>[0];
+/** After an edit, clears the text of the days whose hotel, activities or place in the trip changed, so it is written afresh. */
+export function clearChangedDays(before: Trip, after: Trip): Day[] {
+  const facts = (t: Trip) => planFacts(t).days.map((d, n, all) => ({ text: JSON.stringify([t.destination, d.stay, d.activities, d.travel]), last: n === all.length - 1 }));
+  const a = facts(before), b = facts(after);
+  return b.map((d, n) => {
+    const now = after.days[n] ?? { title: '', description: '' };
+    if (!a[n]) return now.description === (before.days[n]?.description ?? '') ? { title: now.title, description: '' } : now;
+    if (d.last !== a[n].last) return { title: '', description: '' };
+    return d.text === a[n].text ? now : { title: now.title, description: '' };
+  });
+}

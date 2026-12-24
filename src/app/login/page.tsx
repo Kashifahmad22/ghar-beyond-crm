@@ -1,0 +1,21 @@
+import { redirect } from 'next/navigation';
+import { login } from '@/actions/admin';
+import { ActionForm } from '@/components/forms';
+import { currentViewer } from '@/lib/session';
+
+export const metadata = { title: 'Log in' };
+export default async function Login() {
+  if (await currentViewer()) redirect('/trips');
+  return (
+    <div className="login"><div>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/logo.png" alt="Ghar Beyond" width={514} height={441} />
+      <h1>Log in</h1>
+      <ActionForm action={login} submit="Log in" busy="Logging in">
+        <div className="field w12"><label htmlFor="email">Email</label><input id="email" name="email" type="email" autoComplete="username" required autoFocus /></div>
+        <div className="field w12"><label htmlFor="password">Password</label><input id="password" name="password" type="password" autoComplete="current-password" required /></div>
+      </ActionForm>
+      <p className="muted small" style={{ marginTop: 'var(--s4)' }}>Forgot it? The owner of your agency can set a new one.</p>
+    </div></div>
+  );
+}

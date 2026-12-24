@@ -6,38 +6,43 @@ export class ReadError extends Error {}
 
 type Part = { text: string } | { inline_data: { mime_type: string; data: string } };
 
-async function ask(parts: Part[], schema: object, timeoutMs: number): Promise<unknown> {
+const SHEET_MODELS = 'gemini-3.8-flash,gemini-3.8-flash,gemini-3.5-flash-lite';
+const TEXT_MODELS = 'gemini-3.5-flash-lite,gemini-3.8-flash,gemini-3.5-flash-lite';
+
+/** Tries each model in turn: a busy or slow one is common, and the next usually answers. */
+async function ask(job: 'sheet' | 'text', parts: Part[], schema: object): Promise<{ data: unknown; backup: boolean }> {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new ReadError('Gemini is not connected yet. Add GEMINI_API_KEY to the server settings.');
-  const model = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
-  for (let attempt = 0; ; attempt++) {
-    let res: Response;
+  const models = ((job === 'sheet' ? process.env.GEMINI_SHEET_MODELS : process.env.GEMINI_TEXT_MODELS) || (job === 'sheet' ? SHEET_MODELS : TEXT_MODELS)).split(',');
+  const wait = job === 'sheet' ? 120_000 : 20_000;
+  let problem = new ReadError('Gemini is very busy right now. Try again in a few minutes.');
+  for (const model of models) {
     try {
-      res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-        method: 'POST', signal: AbortSignal.timeout(timeoutMs),
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model.trim()}:generateContent`, {
+        method: 'POST', signal: AbortSignal.timeout(wait),
         headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
         body: JSON.stringify({
           contents: [{ role: 'user', parts }],
-          generationConfig: { responseMimeType: 'application/json', responseSchema: schema, maxOutputTokens: 65536 },
+          generationConfig: { responseMimeType: 'application/json', responseSchema: schema, maxOutputTokens: 65536, thinkingConfig: { thinkingLevel: 'low' } },
         }),
       });
+      if (!res.ok) {
+        console.error('Gemini', model, res.status, (await res.text()).slice(0, 300));
+        if (res.status === 401 || res.status === 403) throw new ReadError('Gemini refused the request. Check the API key.');
+        if (res.status === 400) problem = new ReadError('Gemini could not open this file.');
+        if (res.status === 429) problem = new ReadError('Gemini’s usage limit is reached. Try again later.');
+        continue;
+      }
+      const c = ((await res.json()) as { candidates?: { finishReason?: string; content?: { parts?: { text?: string; thought?: boolean }[] } }[] }).candidates?.[0];
+      if (c?.finishReason === 'MAX_TOKENS') throw new ReadError('This file is too long to read at once. Split it and upload the parts.');
+      const data = JSON.parse((c?.content?.parts ?? []).filter((p) => !p.thought).map((p) => p.text ?? '').join(''));
+      return { data, backup: model !== models[0] };
     } catch (e) {
-      console.error('Gemini request failed', e);
-      throw new ReadError('Gemini did not answer in time. Try again.');
+      if (e instanceof ReadError) throw e;
+      console.error('Gemini', model, e instanceof Error ? e.message : e);
     }
-    if ((res.status === 429 || res.status >= 500) && attempt < 2) {
-      await new Promise((r) => setTimeout(r, 2000 * (attempt + 1)));
-      continue;
-    }
-    if (!res.ok) {
-      console.error('Gemini', res.status, (await res.text()).slice(0, 500));
-      throw new ReadError(res.status === 429 ? 'Gemini’s usage limit is reached. Try again later.' : res.status === 400 ? 'Gemini could not open this file.' : 'Gemini refused the request. Check the API key.');
-    }
-    const c = ((await res.json()) as { candidates?: { finishReason?: string; content?: { parts?: { text?: string; thought?: boolean }[] } }[] }).candidates?.[0];
-    if (c?.finishReason === 'MAX_TOKENS') throw new ReadError('This file is too long to read at once. Split it and upload the parts.');
-    const text = (c?.content?.parts ?? []).filter((p) => !p.thought).map((p) => p.text ?? '').join('');
-    try { return JSON.parse(text); } catch { throw new ReadError('Gemini returned something unreadable. Try again.'); }
   }
+  throw problem;
 }
 
 const S = { type: 'STRING' }, SN = { type: 'STRING', nullable: true }, N = { type: 'NUMBER', nullable: true }, I = { type: 'INTEGER', nullable: true };
@@ -47,7 +52,7 @@ const ITEMS = list({
   rates: list({
     room_type: SN, meal_plan: { type: 'STRING', enum: ['EP', 'CP', 'MAP', 'AP'], nullable: true }, food: { type: 'STRING', enum: ['veg', 'nonveg'], nullable: true },
     route: SN, basis: { type: 'STRING', enum: ['room_night', 'day', 'trip', 'person', 'group'] }, valid_from: SN, valid_to: SN,
-    amount: { type: 'NUMBER' }, extra_adult: N, child_bed: N, child_no_bed: N,
+    amount: { type: 'NUMBER' }, extra_adult: N, child_bed: N, child_no_bed: N, per_person_sharing: { type: 'BOOLEAN', nullable: true },
   }, ['basis', 'amount']),
 }, ['kind', 'destination', 'name', 'rates']);
 const SHEET = {
@@ -64,7 +69,7 @@ const n = z.number().nullish(), s = z.string().nullish();
 export const extraction = z.object({
   items: z.array(z.object({
     kind: z.enum(['hotel', 'vehicle', 'activity']), destination: z.string(), area: s, name: z.string(), stars: n, seats: n, vendor: s, description: s,
-    rates: z.array(z.object({ room_type: s, meal_plan: s, food: s, route: s, basis: z.string(), valid_from: s, valid_to: s, amount: z.number(), extra_adult: n, child_bed: n, child_no_bed: n })),
+    rates: z.array(z.object({ room_type: s, meal_plan: s, food: s, route: s, basis: z.string(), valid_from: s, valid_to: s, amount: z.number(), extra_adult: n, child_bed: n, child_no_bed: n, per_person_sharing: z.boolean().nullish() })),
   })),
   packages: z.array(z.object({ title: z.string(), destination: z.string(), nights: z.number(), days: z.array(z.object({ title: z.string(), description: z.string() })), inclusions: s, exclusions: s })),
   unclear: z.array(z.string()),
@@ -78,7 +83,7 @@ Return every hotel, vehicle and sightseeing activity that has a price, every act
 Rules
 - Copy prices exactly as rupee numbers, without commas or symbols. Never estimate, average or fill in a price that is not written.
 - destination is the state, island group or country (for example "Himachal Pradesh", "Sikkim"). area is the town (for example "Manali"). ${known.length ? `Reuse these spellings when they mean the same place: ${known.join(', ')}.` : ''}
-- Hotels: basis is "room_night" and amount is for one room for one night. One rate for each combination of room type, meal plan and season. If the sheet prices per person on double sharing, multiply by 2 and say so in unclear.
+- Hotels: basis is "room_night" and amount is for one room for one night. One rate for each combination of room type, meal plan and season. Never multiply or convert. Set per_person_sharing to true only when the sheet says its hotel prices are per person; "per room" and "double occupancy" mean false.
 - meal_plan: EP room only, CP breakfast, MAP breakfast and one main meal, AP all meals. food: only when the sheet prices veg and non-veg separately.
 - extra_adult is an extra bed for an adult, child_bed a child with a bed, child_no_bed a child without a bed. Leave them out when not written.
 - Vehicles: name is the vehicle type. basis is "day" for a daily rate, or "trip" for a fixed transfer or tour, with route saying which.
@@ -90,14 +95,37 @@ Rules
 
 export async function readSheet(input: { mime: string; bytes: Buffer } | { text: string }, known: string[], today: string): Promise<Extraction> {
   const file: Part = 'text' in input ? { text: `DOCUMENT\n${input.text}` } : { inline_data: { mime_type: input.mime, data: input.bytes.toString('base64') } };
-  const r = extraction.safeParse(await ask([{ text: sheetPrompt(known, today) }, file], SHEET, 240_000));
+  const answer = await ask('sheet', [{ text: sheetPrompt(known, today) }, file], SHEET);
+  const r = extraction.safeParse(answer.data);
   if (!r.success) throw new ReadError('Gemini returned something unreadable. Try again.');
-  return r.data;
+  const clean = tidy(r.data);
+  if (answer.backup) clean.unclear.unshift('The main Gemini model was busy, so a simpler one read this file. Check every rate against the original.');
+  return clean;
+}
+
+/** Does the arithmetic Gemini must not do, and makes sure a season it wrote badly is noticed rather than lost. */
+export function tidy(e: Extraction): Extraction {
+  const notes = new Set(e.unclear);
+  const items = e.items.map((i) => ({
+    ...i,
+    rates: i.rates.map(({ per_person_sharing, ...r }) => {
+      const day = (v?: string | null) => {
+        if (!v) return null;
+        const found = v.match(/^\d{4}-\d{2}-\d{2}/)?.[0];
+        if (!found || Number.isNaN(Date.parse(found))) notes.add(`${i.name}: the season “${v.slice(0, 40)}” could not be read, so its dates are blank.`);
+        return found && !Number.isNaN(Date.parse(found)) ? found : null;
+      };
+      const double = i.kind === 'hotel' && per_person_sharing === true;
+      if (double) notes.add(`${i.name}: priced per person on double sharing, so the room rate is twice the printed figure.`);
+      return { ...r, valid_from: day(r.valid_from), valid_to: day(r.valid_to), amount: double ? r.amount * 2 : r.amount };
+    }),
+  }));
+  return { ...e, items, unclear: [...notes] };
 }
 
 export async function suggestSights(destination: string, area: string, have: string[]): Promise<Extraction> {
   const prompt = `List up to 15 real, well-known sightseeing places and activities for tourists in ${JSON.stringify(area || destination)}, ${JSON.stringify(destination)}. For each: kind "activity", destination ${JSON.stringify(destination)}, area (the town it is visited from), name, a one-sentence factual description, and an empty rates list. Only places you are sure exist. Mention a permit or a closed season in the description when there is one. Leave out: ${have.join(', ') || 'nothing'}. packages is empty. unclear is empty.`;
-  const r = extraction.safeParse(await ask([{ text: prompt }], SHEET, 90_000));
+  const r = extraction.safeParse((await ask('text', [{ text: prompt }], SHEET)).data);
   if (!r.success) throw new ReadError('Gemini returned something unreadable. Try again.');
   return { items: r.data.items.map((i) => ({ ...i, kind: 'activity' as const, destination, rates: [] })), packages: [], unclear: ['These places were suggested by Gemini, not by a vendor. Check them before saving, and add ticket or permit costs where there are any.'] };
 }
@@ -111,7 +139,7 @@ Use only the stays, activities and vehicles in FACTS. Never add a place, hotel, 
 FACTS
 ${JSON.stringify(f)}`;
   const schema = { type: 'OBJECT', required: ['days'], properties: { days: list({ title: S, description: S }, ['title', 'description']) } };
-  const r = z.object({ days: z.array(z.object({ title: z.string().max(160), description: z.string().max(2000) })) }).safeParse(await ask([{ text: prompt }], schema, 45_000));
+  const r = z.object({ days: z.array(z.object({ title: z.string().max(160), description: z.string().max(2000) })) }).safeParse((await ask('text', [{ text: prompt }], schema)).data);
   if (!r.success || r.data.days.length !== f.days.length) throw new ReadError('Gemini returned a plan that does not match the trip.');
   return r.data.days;
 }
