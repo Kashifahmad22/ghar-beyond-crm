@@ -36,7 +36,7 @@ export default async function Trip({ params }: { params: Promise<{ id: string }>
       <Strip start={q.start_date} nights={q.nights} items={q.items} />
       <div className="trip section">
         <div className="stack">
-          <iframe className="pdf" title="Itinerary preview" src={`/trips/${id}/pdf?v=${version}`} />
+          <iframe tabIndex={0} className="pdf" title="Itinerary preview" src={`/trips/${id}/pdf?v=${version}`} />
         </div>
         <div className="stack">
           <div className="row" style={{ justifyContent: 'space-between' }}><span className="muted">{q.number}</span><span className={`status ${q.status}`}>{STATUS[q.status]}</span></div>

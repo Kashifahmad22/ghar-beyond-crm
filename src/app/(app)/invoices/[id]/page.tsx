@@ -19,7 +19,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
       <div className="head"><div><h1>Invoice {i.number}</h1><p className="muted">{i.data.customer.name}, {i.data.title}</p></div>
         <div className="row"><Link className="btn quiet" href={`/trips/${i.quote_id}`}>Open the trip</Link><a className="btn" href={`/invoices/${id}/pdf?download=1`}>Download PDF</a></div></div>
       <div className="trip">
-        <iframe className="pdf" title="Invoice preview" src={`/invoices/${id}/pdf?v=${payments.length}${i.status}`} />
+        <iframe tabIndex={0} className="pdf" title="Invoice preview" src={`/invoices/${id}/pdf?v=${payments.length}${i.status}`} />
         <div className="stack">
           {!live && <p className="note bad">This invoice is cancelled. The trip can be changed and invoiced again.</p>}
           <div className="summary" style={{ position: 'static', margin: 0 }}><div className="muted small">Balance due</div><div className="total">{rupees(live ? left : 0)}</div><p className="small">{rupees(paid)} received of {rupees(i.total)}</p></div>

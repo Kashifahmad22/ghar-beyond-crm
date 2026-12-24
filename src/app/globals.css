@@ -140,3 +140,7 @@ td > a.strong { display: inline-block; }
 }
 @media (max-width: 40rem) { .pdf { display: none; } } /* phones do not show a PDF inside a page */
 @media (prefers-reduced-motion: reduce) { .btn { transition: none; } .btn:active { transform: none; } }
+.pdf:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+@media (max-width: 40rem) {
+  .scroll table:not(.edit) :is(th, td[rowspan]):first-child { position: sticky; left: 0; background: var(--paper); max-width: 11rem; }
+}

@@ -12,9 +12,9 @@
 4. Staff opening an owner URL, or reading page source: no cost anywhere.
 5. Two invoices at once, or two for one quotation: unique, gapless numbers; second refused.
 
-- [ ] 1. Schema, `lib/pricing.ts` (`pickRate`, `priceTrip`, `applyMarkup`) with unit tests
-- [ ] 2. `lib/auth.ts`, `lib/catalog.ts` (`saveCatalogue`, `catalogueFor`, `pricingRates`), `lib/quotes.ts`, `lib/invoices.ts` with database tests
-- [ ] 3. `lib/gemini.ts`: extraction, sightseeing suggestions, day plan; tried on a real file
-- [ ] 4. PDFs: itinerary and invoice from one theme
-- [ ] 5. Screens: trips, builder, rates, review, packages, customers, invoices, settings, team, agencies
-- [ ] 6. End-to-end run in a browser as owner, staff and partner; README
+- [x] 1. Schema, `lib/pricing.ts` (`pickRate`, `priceTrip`, `applyMarkup`) with unit tests
+- [x] 2. `lib/auth.ts`, `lib/catalog.ts` (`saveCatalogue`, `catalogueFor`, `pricingRates`), `lib/quotes.ts`, `lib/invoices.ts` with database tests
+- [x] 3. `lib/gemini.ts`: extraction, sightseeing suggestions, day plan; tried on a real file
+- [x] 4. PDFs: itinerary and invoice from one theme
+- [x] 5. Screens: trips, builder, rates, review, packages, customers, invoices, settings, team, agencies
+- [x] 6. End-to-end run in a browser as owner, staff and partner; README
