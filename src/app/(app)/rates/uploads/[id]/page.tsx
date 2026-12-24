@@ -8,6 +8,7 @@ import { destinationsOf } from '@/lib/catalogue';
 import { requireOwner } from '@/lib/session';
 import { getUpload } from '@/lib/uploads';
 
+export const maxDuration = 300;
 export const metadata = { title: 'Check a rate sheet' };
 export default async function UploadReview({ params }: { params: Promise<{ id: string }> }) {
   const v = await requireOwner();

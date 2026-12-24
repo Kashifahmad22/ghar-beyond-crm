@@ -2,12 +2,13 @@
 import { useRouter } from 'next/navigation';
 import { useId, useRef, useState, useTransition, type FormEvent, type ReactNode } from 'react';
 import type { Result } from '@/actions/result';
+import { shrinkPhoto } from '@/lib/shrink';
 
 type Outcome = Result<{ id?: number }>;
 
 /** Keeps what was typed when the server says no. */
-export function ActionForm({ action, submit, busy, children, reset, go, className = 'fields' }: {
-  action: (f: FormData) => Promise<Outcome>; submit: string; busy?: string; children: ReactNode; reset?: boolean; go?: string; className?: string;
+export function ActionForm({ action, submit, busy, children, reset, go, maxMb, className = 'fields' }: {
+  action: (f: FormData) => Promise<Outcome>; submit: string; busy?: string; children: ReactNode; reset?: boolean; go?: string; maxMb?: number; className?: string;
 }) {
   const [pending, start] = useTransition();
   const [result, setResult] = useState<Outcome>();
@@ -19,6 +20,12 @@ export function ActionForm({ action, submit, busy, children, reset, go, classNam
     setResult(undefined);
     start(async () => {
       try {
+        const file = data.get('file');
+        if (maxMb && file instanceof File) {
+          const ready = await shrinkPhoto(file);
+          if (ready.size > maxMb * 1024 * 1024) return setResult({ ok: false, error: `This file is over ${maxMb} MB. Split it or save it smaller.` });
+          data.set('file', ready);
+        }
         const r = await action(data);
         setResult(r);
         if (r?.ok && reset) form.current?.reset();

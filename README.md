@@ -37,13 +37,15 @@ Open http://localhost:3000 and fill in Settings: GSTIN, markup, cancellation pol
 
 ## Put it online
 
-It needs a host that runs Node as a normal server, and a Postgres database such as Neon. Vercel limits an upload to 4.5 MB, which many rate sheets exceed.
+It needs a host that runs Node as a normal server, and a Postgres database such as Neon.
 
 On Render, `render.yaml` already holds the settings:
 
 1. Choose New, then Blueprint, and pick this repository.
 2. Paste `DATABASE_URL` and `GEMINI_API_KEY` when it asks: only the values, without quotes.
 3. Run `npm run setup` once against the same database, from any computer. If you already did, skip this.
+
+On Vercel, import the repository and add `DATABASE_URL` and `GEMINI_API_KEY` under Settings, Environment Variables, then redeploy: a change there only reaches new deployments. Files over 4 MB are refused there; photos are shrunk first.
 
 On another host: build with `npm ci --include=dev && npm run build`, start with `npm start`, and set the same two variables.
 
