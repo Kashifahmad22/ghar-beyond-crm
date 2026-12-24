@@ -50,7 +50,7 @@ export function Letterhead({ a, title, facts }: { a: Agency; title: string; fact
         {logo && <Image src={logo} style={{ height: 60, width: 68, objectFit: 'contain' }} />}
         <View style={{ flex: 1 }}>
           <Text style={{ fontFamily: ['Playfair', 'Devanagari'], fontSize: 20, fontWeight: 800, lineHeight: 1.15, color: a.color_primary }}>{a.name}</Text>
-          {a.tagline ? <Text style={{ fontFamily: ['Playfair Italic', 'Devanagari'], fontSize: 10, lineHeight: 1.3, marginTop: 1, color: accentText(a.color_accent) }}>{a.tagline}</Text> : null}
+          {a.tagline ? <Text style={{ fontFamily: ['Playfair Italic', 'Devanagari'], fontWeight: 700, fontSize: 10.5, lineHeight: 1.4, marginTop: 1, color: accentText(a.color_accent) }}>{a.tagline}</Text> : null}
           {a.address ? <Text style={{ fontSize: 8, lineHeight: 1.35, marginTop: 4 }}>{a.address}</Text> : null}
           {a.gstin ? <Text style={{ fontSize: 8, lineHeight: 1.35 }}>GSTIN {a.gstin}</Text> : null}
         </View>
