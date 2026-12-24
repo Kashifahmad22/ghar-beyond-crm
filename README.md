@@ -42,7 +42,7 @@ It needs a host that runs Node as a normal server, and a Postgres database such 
 On Render, `render.yaml` already holds the settings:
 
 1. Choose New, then Blueprint, and pick this repository.
-2. Paste `DATABASE_URL` and `GEMINI_API_KEY` when it asks.
+2. Paste `DATABASE_URL` and `GEMINI_API_KEY` when it asks: only the values, without quotes.
 3. Run `npm run setup` once against the same database, from any computer. If you already did, skip this.
 
 On another host: build with `npm ci --include=dev && npm run build`, start with `npm start`, and set the same two variables.

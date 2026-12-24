@@ -1,13 +1,15 @@
 import pg from 'pg';
+import { cleanUrl } from './db-url';
 
 pg.types.setTypeParser(20, Number); // bigint: paise and ids, far below 2^53
 pg.types.setTypeParser(1700, Number); // numeric: GST rate
 pg.types.setTypeParser(1082, (v) => v); // date stays "2026-12-24"
 
+const url = cleanUrl(process.env.DATABASE_URL);
 const g = globalThis as unknown as { gbPool?: pg.Pool };
 export const pool = (g.gbPool ??= new pg.Pool({
-  connectionString: process.env.DATABASE_URL, max: 10,
-  ssl: /sslmode=require/.test(process.env.DATABASE_URL ?? '') ? true : undefined,
+  connectionString: url || undefined, max: 10, connectionTimeoutMillis: 15_000,
+  ssl: /sslmode=(require|verify)|\.neon\.tech/.test(url) ? true : undefined,
 }));
 // Hosted databases close idle connections. The pool opens a new one, so this only needs a note.
 if (!pool.listenerCount('error')) pool.on('error', (e) => console.warn('Idle database connection closed:', e.message));

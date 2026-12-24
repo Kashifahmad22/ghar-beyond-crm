@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { dbProblem } from '@/lib/db-url';
 import { ReadError } from '@/lib/gemini';
 import { PriceError } from '@/lib/pricing';
 
@@ -18,6 +19,8 @@ export async function attempt<T extends object>(work: () => Promise<T & { messag
     if (e instanceof z.ZodError) return { ok: false, error: firstIssue(e) };
     if (typeof e === 'object' && e && 'digest' in e) throw e; // redirect and notFound
     console.error(e);
+    const db = dbProblem(e);
+    if (db) return { ok: false, error: db };
     return { ok: false, error: 'Something went wrong and nothing was saved. Try again.' };
   }
 }
