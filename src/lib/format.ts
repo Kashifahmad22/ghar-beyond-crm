@@ -4,6 +4,20 @@ export const rupees = (paise: number) => {
   const whole = paise % 100 === 0;
   return (paise < 0 ? '−₹' : '₹') + (Math.abs(paise) / 100).toLocaleString('en-IN', { minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: 2 });
 };
+const ONES = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ');
+const TENS = '  twenty thirty forty fifty sixty seventy eighty ninety'.split(' ');
+const words = (n: number): string => {
+  if (n < 20) return ONES[n];
+  if (n < 100) return TENS[Math.floor(n / 10)] + (n % 10 ? `-${ONES[n % 10]}` : '');
+  for (const [size, name] of [[10000000, 'crore'], [100000, 'lakh'], [1000, 'thousand'], [100, 'hundred']] as const)
+    if (n >= size) return `${words(Math.floor(n / size))} ${name}${n % size ? ` ${words(n % size)}` : ''}`;
+  return '';
+};
+/** The amount in words, the Indian way: 12345600 paise gives "Rupees one lakh twenty-three thousand four hundred fifty-six only". */
+export const inWords = (paise: number) => {
+  const r = Math.floor(paise / 100), p = paise % 100;
+  return `Rupees ${words(r)}${p ? ` and ${words(p)} paise` : ''} only`;
+};
 export const toPaise = (rupeeText: string | number) => Math.round(Number(rupeeText) * 100);
 
 const utc = (iso: string) => new Date(iso + 'T00:00:00Z');

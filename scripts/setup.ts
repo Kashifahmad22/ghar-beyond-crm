@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { hashPassword } from '../src/lib/auth';
 import { mergeItems, savePackage } from '../src/lib/catalogue';
 import { many, one, pool, tx } from '../src/lib/db';
+import { PACKAGE_NAMES } from '../src/lib/website';
 
 const { OWNER_NAME, OWNER_EMAIL, OWNER_PASSWORD } = process.env;
 await pool.query(readFileSync('db/schema.sql', 'utf8'));
@@ -35,7 +36,7 @@ if (!host) {
     for (const [destination, sights, days] of site) {
       await mergeItems(host!.id, sights.map((name) => ({ kind: 'activity' as const, destination, area: '', name, stars: null, seats: null, vendor: '', description: '', rates: [] })), db);
       await savePackage(host!.id, {
-        title: `${destination}, ${days.length - 1} nights`, destination, nights: days.length - 1, days: days.map((title) => ({ title, description: '' })),
+        title: PACKAGE_NAMES[destination] ?? `${destination}, ${days.length - 1} nights`, destination, nights: days.length - 1, days: days.map((title) => ({ title, description: '' })),
         inclusions: 'Hotel accommodation\nBreakfast\nLocal transfers\nSightseeing as per plan', exclusions: 'Flights unless specified\nPersonal expenses\nOptional activities',
       }, db);
     }

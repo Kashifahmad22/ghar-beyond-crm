@@ -171,13 +171,13 @@ export function Builder({ id, initial, customerId, customers, choices, packages,
           </div>
         </section>
       </form>
-      <aside className="summary stack" aria-label="Price">
+      <aside className="summary bar stack" aria-label="Price">
         <div><div className="muted small">Total for {count(t.adults + t.children, 'traveller')}</div><div className="total" aria-live="polite">{price ? rupees(price.total) : '₹0'}</div></div>
         {problem && <p className="note bad small">{problem}</p>}
         {price && <Sums price={price} />}
         {price && 'warnings' in price && price.warnings.length > 0 && <ul className="note warn small extra">{price.warnings.map((w) => <li key={w}>{w}</li>)}</ul>}
         <Message result={result} />
-        <button className="btn" form="trip" disabled={pending} style={{ width: '100%' }}>{pending ? 'Building the itinerary' : id ? 'Save and rebuild' : 'Build itinerary'}</button>
+        <button className="btn go" form="trip" disabled={pending}>{pending ? 'Building the itinerary' : id ? 'Save and rebuild' : 'Build itinerary'}</button>
       </aside>
     </div>
   );

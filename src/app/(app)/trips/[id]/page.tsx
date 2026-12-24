@@ -28,19 +28,19 @@ export default async function Trip({ params }: { params: Promise<{ id: string }>
         <div className="row">
           <a className="btn quiet" href={`/trips/${id}/pdf?download=1`}>Download PDF</a>
           {!invoice && <Link className="btn quiet" href={`/trips/${id}/edit`}>Edit trip</Link>}
-          {invoice ? <Link className="btn" href={`/invoices/${invoice.id}`}>Invoice {invoice.number}</Link>
-            : q.status === 'accepted' ? <ActionButton className="btn" action={makeInvoice.bind(null, id)} go="/invoices/" busy="Making it">Make the invoice</ActionButton>
-              : q.status === 'sent' ? move('accepted', 'Customer accepted', 'btn') : move('sent', 'Mark as sent', 'btn')}
+          {invoice ? <Link className="btn go" href={`/invoices/${invoice.id}`}>Invoice {invoice.number}</Link>
+            : q.status === 'accepted' ? <ActionButton className="btn go" action={makeInvoice.bind(null, id)} go="/invoices/" busy="Making it">Make the invoice</ActionButton>
+              : q.status === 'sent' ? move('accepted', 'Customer accepted', 'btn go') : move('sent', 'Mark as sent', 'btn go')}
         </div>
       </div>
       <Strip start={q.start_date} nights={q.nights} items={q.items} />
       <div className="trip section">
-        <div className="stack">
+        <div className="preview">
           <iframe tabIndex={0} className="pdf" title="Itinerary preview" src={`/trips/${id}/pdf?v=${version}`} />
         </div>
         <div className="stack">
           <div className="row" style={{ justifyContent: 'space-between' }}><span className="muted">{q.number}</span><span className={`status ${q.status}`}>{STATUS[q.status]}</span></div>
-          <div className="summary" style={{ position: 'static', margin: 0 }}><div className="muted small">Total</div><div className="total">{rupees(q.price.total)}</div><Sums price={priceFor(v, q.price)} /></div>
+          <div className="summary" style={{ position: 'static' }}><div className="muted small">Total</div><div className="total">{rupees(q.price.total)}</div><Sums price={priceFor(v, q.price)} /></div>
           {gaps.length > 0 && <p className="note warn">No hotel for {gaps.length === 1 ? 'night' : 'nights'} {gaps.join(', ')}. The itinerary shows {count(q.nights - gaps.length, 'night')} of stay.</p>}
           {owner && q.price.warnings.length > 0 && <ul className="note warn">{q.price.warnings.map((w) => <li key={w}>{w}</li>)}</ul>}
           {!invoice && <div className="row">{q.status !== 'draft' && move('draft', 'Back to draft')}{q.status !== 'lost' && move('lost', 'Customer declined')}

@@ -16,7 +16,7 @@ export default async function Trips({ searchParams }: { searchParams: Promise<{ 
   const href = (s: string) => `/trips?${new URLSearchParams({ ...(s && { status: s }), ...(q && { q }) })}`;
   return (
     <>
-      <div className="head"><h1>Trips</h1><Link className="btn" href="/trips/new">New trip</Link></div>
+      <div className="head"><h1>Trips</h1><Link className="btn go" href="/trips/new">New trip</Link></div>
       <nav className="tabs" aria-label="Status">{TABS.map(([s, t]) => <Link key={s} href={href(s)} aria-current={s === status ? 'page' : undefined}>{t}</Link>)}</nav>
       <form className="filters" role="search">
         {status && <input type="hidden" name="status" value={status} />}
@@ -29,15 +29,15 @@ export default async function Trips({ searchParams }: { searchParams: Promise<{ 
               : <><h2>No trips yet</h2><p>Choose the customer, dates, hotels and transport. The itinerary PDF is made for you.</p><Link className="btn" href="/trips/new">New trip</Link></>}
         </div>
       ) : (
-        <div className="scroll"><table>
+        <div className="scroll"><table className="list">
           <thead><tr><th>Customer</th><th>Trip</th><th>Starts</th><th>Travellers</th><th>Status</th><th className="num">Total</th></tr></thead>
           <tbody>{rows.map((r) => (
             <tr key={r.id}>
-              <td><Link className="strong" href={`/trips/${r.id}`}>{r.customer}</Link><div className="muted small">{r.number}</div></td>
-              <td>{r.title}<div className="muted small">{r.destination}, {count(r.nights, 'night')}</div></td>
-              <td style={{ whiteSpace: 'nowrap' }}>{date(r.start_date)}</td><td>{party(r.adults, r.children)}</td>
-              <td><span className={`status ${r.status}`}>{r.invoice_id ? 'Invoiced' : TABS.find(([s]) => s === r.status)![1]}</span></td>
-              <td className="num">{rupees(r.total)}</td>
+              <td className="l-main"><Link className="strong" href={`/trips/${r.id}`}>{r.customer}</Link><div className="muted small">{r.number}</div></td>
+              <td className="l-sub">{r.title}<div className="muted small">{r.destination}, {count(r.nights, 'night')}</div></td>
+              <td className="l-meta">{date(r.start_date)}</td><td className="l-hide">{party(r.adults, r.children)}</td>
+              <td className="l-tag"><span className={`status ${r.status}`}>{r.invoice_id ? 'Invoiced' : TABS.find(([s]) => s === r.status)![1]}</span></td>
+              <td className="num l-end">{rupees(r.total)}</td>
             </tr>
           ))}</tbody>
         </table></div>

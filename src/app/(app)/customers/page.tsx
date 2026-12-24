@@ -23,8 +23,8 @@ export default async function Customers({ searchParams }: { searchParams: Promis
       </ActionForm></section>}
       <form className="filters"><input name="q" type="search" defaultValue={q} placeholder="Name or phone" aria-label="Search customers" /><button className="btn quiet">Search</button></form>
       {!rows.length ? <div className="empty"><h2>{q ? 'No customer matches' : 'No customers yet'}</h2><p>{q ? 'Try a shorter search.' : 'A customer is added when you make their first trip.'}</p>{!q && <Link className="btn" href="/trips/new">New trip</Link>}</div> : (
-        <div className="scroll"><table><thead><tr><th>Name</th><th>Phone</th><th>State</th><th>Trips</th><th className="num">Accepted</th><th><span className="visually-hidden">Edit</span></th></tr></thead>
-          <tbody>{rows.map((r) => <tr key={r.id}><td className="strong">{r.name}</td><td>{r.phone}</td><td>{r.state}</td><td><Link href={`/trips?q=${encodeURIComponent(r.name)}`}>{count(r.trips, 'trip')}</Link></td><td className="num">{rupees(r.booked)}</td><td className="num"><Link href={`/customers?${new URLSearchParams({ ...(q && { q }), edit: String(r.id) })}`}>Edit<span className="visually-hidden"> {r.name}</span></Link></td></tr>)}</tbody></table></div>)}
+        <div className="scroll"><table className="list"><thead><tr><th>Name</th><th>Phone</th><th>State</th><th>Trips</th><th className="num">Accepted</th><th><span className="visually-hidden">Edit</span></th></tr></thead>
+          <tbody>{rows.map((r) => <tr key={r.id}><td className="strong l-main">{r.name}</td><td className="l-sub">{r.phone}</td><td className="l-hide">{r.state}</td><td className="l-meta"><Link href={`/trips?q=${encodeURIComponent(r.name)}`}>{count(r.trips, 'trip')}</Link></td><td className="num l-end2">{rupees(r.booked)}</td><td className="num l-end"><Link href={`/customers?${new URLSearchParams({ ...(q && { q }), edit: String(r.id) })}`}>Edit<span className="visually-hidden"> {r.name}</span></Link></td></tr>)}</tbody></table></div>)}
     </>
   );
 }

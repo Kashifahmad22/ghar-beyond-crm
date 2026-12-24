@@ -18,7 +18,7 @@ export default async function Rates({ searchParams }: { searchParams: Promise<{ 
     <>
       <div className="head">
         <div><h1>Rates</h1><p className="muted">Only owners see this page. Staff and other agencies see names and final prices.</p></div>
-        <div className="row"><Link className="btn quiet" href={`/rates/new?kind=${kind[0]}`}>Add {kind[2] === 'activity' ? 'an' : 'a'} {kind[2]}</Link><Link className="btn" href="/rates/upload">Upload a rate sheet</Link></div>
+        <div className="row"><Link className="btn quiet" href={`/rates/new?kind=${kind[0]}`}>Add {kind[2] === 'activity' ? 'an' : 'a'} {kind[2]}</Link><Link className="btn go" href="/rates/upload">Upload a rate sheet</Link></div>
       </div>
       <nav className="tabs" aria-label="Kind">{KINDS.map(([k, t]) => <Link key={k} href={`/rates?kind=${k}`} aria-current={k === kind[0] ? 'page' : undefined}>{t}</Link>)}</nav>
       <form className="filters">
@@ -27,7 +27,7 @@ export default async function Rates({ searchParams }: { searchParams: Promise<{ 
         <input name="q" type="search" defaultValue={p.q} placeholder="Name, area or vendor" aria-label="Search rates" /><button className="btn quiet">Show</button>
       </form>
       {items.length === 0 ? <div className="empty"><h2>No {kind[1].toLowerCase()} here yet</h2><p>{p.q || p.destination ? 'Nothing matches this search.' : 'Upload what the vendor sent you, or type it in. Gemini reads the file and you check it before it is saved.'}</p></div> : (
-        <div className="scroll"><table>
+        <div className="scroll"><table className="rates">
           <thead><tr><th>{kind[1].replace(/ies$/, 'y').replace(/s$/, '')}</th><th>Option</th><th>Season</th><th className="num">Rate</th>{kind[0] === 'hotel' && <><th className="num">Extra adult</th><th className="num">Child, bed</th><th className="num">Child, no bed</th></>}</tr></thead>
           <tbody>{items.map((i) => {
             const place = [i.destination, i.area].filter(Boolean).join(', ');
@@ -37,13 +37,13 @@ export default async function Rates({ searchParams }: { searchParams: Promise<{ 
             return (
               <Fragment key={i.id}>
                 {head && <tr className="group"><td colSpan={7}>{place}</td></tr>}
-                {i.rates.length === 0 && <tr><td>{name}</td><td className="muted" colSpan={6}>No rate, counted as included</td></tr>}
+                {i.rates.length === 0 && <tr><td className="r-name">{name}</td><td className="muted r-opt" colSpan={6}>No rate, counted as included</td></tr>}
                 {i.rates.map((r, n) => (
-                  <tr key={n}>{n === 0 && <td rowSpan={i.rates.length}>{name}</td>}
-                    <td style={n ? { paddingLeft: 'var(--s3)' } : undefined}>{optionLabel(r)}</td>
-                    <td style={{ whiteSpace: 'nowrap' }}>{r.valid_from || r.valid_to ? `${r.valid_from ? date(r.valid_from) : 'Any day'} to ${r.valid_to ? date(r.valid_to) : 'further notice'}` : 'All year'}</td>
-                    <td className="num">{rupees(r.amount)}{kind[0] !== 'hotel' && <span className="muted small"> {BASIS[r.basis]}</span>}</td>
-                    {kind[0] === 'hotel' && <><td className="num">{m(r.extra_adult)}</td><td className="num">{m(r.child_bed)}</td><td className="num">{m(r.child_no_bed)}</td></>}
+                  <tr key={n}>{n === 0 && <td className="r-name" rowSpan={i.rates.length}>{name}</td>}
+                    <td className="r-opt">{optionLabel(r)}</td>
+                    <td className="r-season">{r.valid_from || r.valid_to ? `${r.valid_from ? date(r.valid_from) : 'Any day'} to ${r.valid_to ? date(r.valid_to) : 'further notice'}` : 'All year'}</td>
+                    <td className="num r-amount">{rupees(r.amount)}{kind[0] !== 'hotel' && <span className="muted small"> {BASIS[r.basis]}</span>}</td>
+                    {kind[0] === 'hotel' && <>{([['Extra adult', r.extra_adult], ['Child, bed', r.child_bed], ['Child, no bed', r.child_no_bed]] as const).map(([t, x]) => <td key={t} className="num r-extra" data-label={x === null ? undefined : t}>{m(x)}</td>)}</>}
                   </tr>
                 ))}
               </Fragment>

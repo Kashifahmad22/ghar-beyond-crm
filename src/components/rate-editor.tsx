@@ -10,7 +10,7 @@ export function ItemFields({ value: v, onChange, destinations }: { value: ItemFo
   );
   const rate = (n: number, patch: Partial<RateForm>) => onChange({ ...v, rates: v.rates.map((r, i) => (i === n ? { ...r, ...patch } : r)) });
   const cell = (n: number, k: keyof RateForm, label: string, extra: object = {}) =>
-    <td><input aria-label={`${label}, rate ${n + 1}`} value={v.rates[n][k]} onChange={(e) => rate(n, { [k]: e.target.value })} {...extra} /></td>;
+    <td data-label={label}><input aria-label={`${label}, rate ${n + 1}`} value={v.rates[n][k]} onChange={(e) => rate(n, { [k]: e.target.value })} {...extra} /></td>;
   const money = { inputMode: 'decimal', type: 'number', min: 0, step: 'any' };
   const hotel = v.kind === 'hotel';
   return (
@@ -33,11 +33,11 @@ export function ItemFields({ value: v, onChange, destinations }: { value: ItemFo
           <tr key={n}>
             {hotel ? <>
               {cell(n, 'room_type', 'Room type')}
-              <td><select aria-label={`Meals, rate ${n + 1}`} value={r.meal_plan} onChange={(e) => rate(n, { meal_plan: e.target.value })}><option value="">Not stated</option>{Object.entries(MEALS).map(([k, t]) => <option key={k} value={k}>{k}, {t}</option>)}</select></td>
-              <td><select aria-label={`Food, rate ${n + 1}`} value={r.food} onChange={(e) => rate(n, { food: e.target.value })}><option value="">Same rate</option><option value="veg">Veg</option><option value="nonveg">Non-veg</option></select></td>
+              <td data-label="Meals"><select aria-label={`Meals, rate ${n + 1}`} value={r.meal_plan} onChange={(e) => rate(n, { meal_plan: e.target.value })}><option value="">Not stated</option>{Object.entries(MEALS).map(([k, t]) => <option key={k} value={k}>{k}, {t}</option>)}</select></td>
+              <td data-label="Food"><select aria-label={`Food, rate ${n + 1}`} value={r.food} onChange={(e) => rate(n, { food: e.target.value })}><option value="">Same rate</option><option value="veg">Veg</option><option value="nonveg">Non-veg</option></select></td>
             </> : <>
               {v.kind === 'vehicle' && cell(n, 'route', 'Route')}
-              <td><select aria-label={`Charged, rate ${n + 1}`} value={r.basis} onChange={(e) => rate(n, { basis: e.target.value as Basis })}>{(v.kind === 'vehicle' ? ['day', 'trip'] : ['person', 'group']).map((b) => <option key={b} value={b}>{BASIS[b as Basis]}</option>)}</select></td>
+              <td data-label="Charged"><select aria-label={`Charged, rate ${n + 1}`} value={r.basis} onChange={(e) => rate(n, { basis: e.target.value as Basis })}>{(v.kind === 'vehicle' ? ['day', 'trip'] : ['person', 'group']).map((b) => <option key={b} value={b}>{BASIS[b as Basis]}</option>)}</select></td>
             </>}
             {cell(n, 'valid_from', 'From', { type: 'date' })}{cell(n, 'valid_to', 'To', { type: 'date' })}{cell(n, 'amount', 'Rate in rupees', money)}
             {hotel && <>{cell(n, 'extra_adult', 'Extra adult', money)}{cell(n, 'child_bed', 'Child with bed', money)}{cell(n, 'child_no_bed', 'Child without bed', money)}</>}

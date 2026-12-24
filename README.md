@@ -31,7 +31,7 @@ npm run setup
 npm run dev
 ```
 
-`npm run setup` makes the tables, the Ghar Beyond agency, its 11 packages and the first owner's login. Running it again is safe.
+`npm run setup` makes the tables, the Ghar Beyond agency, its 11 packages (named as on the website) and the first owner's login. Running it again is safe.
 
 Open http://localhost:3000 and fill in Settings: GSTIN, markup, cancellation policy, terms and payment details.
 

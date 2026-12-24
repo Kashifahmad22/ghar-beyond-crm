@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { applyMarkup, DEFAULT_RULES, pickRate, PriceError, priceTrip } from '@/lib/pricing';
-import { optionKey, financialYear } from '@/lib/format';
+import { optionKey, financialYear, inWords } from '@/lib/format';
 import type { PricingRules, Rate, TripItem } from '@/lib/types';
 
 const rate = (o: Partial<Rate> = {}): Rate => ({
@@ -92,4 +92,11 @@ it('knows the financial year', () => {
   expect(financialYear('2026-12-24')).toBe('26-27');
   expect(financialYear('2027-03-31')).toBe('26-27');
   expect(financialYear('2027-04-01')).toBe('27-28');
+});
+
+it('writes amounts in words the Indian way', () => {
+  expect(inWords(2959400)).toBe('Rupees twenty-nine thousand five hundred ninety-four only');
+  expect(inWords(1234567890)).toBe('Rupees one crore twenty-three lakh forty-five thousand six hundred seventy-eight and ninety paise only');
+  expect(inWords(10000000)).toBe('Rupees one lakh only');
+  expect(inWords(0)).toBe('Rupees zero only');
 });
