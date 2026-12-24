@@ -10,6 +10,7 @@ export default async function Login() {
     <main className="login"><div>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/logo.png" alt="Ghar Beyond" width={514} height={441} />
+      <p className="tagline" lang="hi">जहाँ से हर सफ़र शुरू होता है।</p>
       <h1>Log in</h1>
       <ActionForm action={login} submit="Log in" busy="Logging in">
         <div className="field w12"><label htmlFor="email">Email</label><input id="email" name="email" type="email" autoComplete="username" required autoFocus /></div>

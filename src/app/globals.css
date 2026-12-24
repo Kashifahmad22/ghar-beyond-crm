@@ -1,10 +1,12 @@
 /* Hallmark · v2.0.0 · shape: app screen · theme: Ghar Beyond (brand, from gharbeyond.com :root) · genre: modern-minimal · accent: orange, the next step and the current page · signature: the trip strip in the logo's three colours · surface: absolute */
 /* critique · P4 H4 E4 S4 R4 V3 */
 /* Hallmark · waive 7b · --white: #fff in gharbeyond.com :root · the website puts its logo on this exact white, and the logo file has pale edges that show on a tint */
+/* The PDFs use the same file, so the Hindi tagline looks the same on every device. */
+@font-face { font-family: "Noto Sans Devanagari Tagline"; src: url("../../assets/fonts/NotoSansDevanagari_700Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
 :root {
   --lift: 0 0 0 1px rgb(11 31 51 / 0.12), 0 8px 24px rgb(11 31 51 / 0.16);
   /* gharbeyond.com :root, with its blue and orange darkened only where they carry text */
-  --navy: #0b1f33; --navy-2: #183c58; --orange: #f28c38; --orange-2: #f6a55f; --sky: #4ba3d3; --blue: #1d6a96;
+  --navy: #0b1f33; --navy-2: #183c58; --orange: #f28c38; --orange-2: #f6a55f; --orange-text: #a55e24; --sky: #4ba3d3; --blue: #1d6a96;
   --paper: #ffffff; --wash: #f7f9fa; --wash-2: #eaf6fb; --rule: #e3e9ed; --rule-strong: #83929d;
   --ink: #263746; --muted: #566572; --on-navy: #ffffff;
   --good: #1c6b45; --good-wash: #e5f3ec; --bad: #a32020; --bad-wash: #fcebea; --warn: #7a4a05; --warn-wash: #fef1e4;
@@ -143,7 +145,9 @@ td > a.strong { display: inline-block; }
 .pdf { width: 100%; height: min(85vh, 60rem); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--wash); }
 .trip { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: var(--s6); align-items: start; }
 .login { max-width: none; min-height: 100svh; padding: 0; display: grid; grid-template-columns: minmax(24rem, 2fr) minmax(0, 3fr); }
-.login > div { width: min(100%, 27rem); padding: var(--s6); margin: auto; } .login > div > img { width: 120px; margin-bottom: var(--s5); } .login h1 { margin-bottom: var(--s5); }
+.login > div { width: min(100%, 27rem); padding: var(--s6); margin: auto; } .login > div > img { width: 120px; margin-bottom: var(--s3); }
+.login .tagline { font: 700 1.125rem/1.5 "Noto Sans Devanagari Tagline", "Noto Sans Devanagari", sans-serif; color: var(--orange-text); margin-bottom: var(--s6); }
+.login h1 { margin-bottom: var(--s5); }
 .login-photo { width: 100%; height: 100%; max-height: 100svh; object-fit: cover; }
 .skeleton { height: 3rem; background: var(--wash-2); border-radius: var(--radius); margin-bottom: var(--s3); }
 textarea { field-sizing: content; }
