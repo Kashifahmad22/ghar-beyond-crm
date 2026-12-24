@@ -17,10 +17,11 @@ export default async function Settings({ searchParams }: { searchParams: Promise
   const missing = [!a.gstin && 'GSTIN, so GST is not added yet', !a.state && 'State', !a.cancellation && 'Cancellation policy', !a.terms && 'Terms and conditions', !a.payment_details && 'Payment details'].filter(Boolean);
   return (
     <>
-      <div className="head"><h1>Settings</h1></div>
-      <div className="sheet narrow">
+      <div className="head"><h1>Settings</h1>
+        <nav className="tabs" aria-label="Settings">{TABS.map(([t, l]) => <Link key={t} href={`/settings?tab=${t}`} aria-current={t === tab ? 'page' : undefined}>{l}</Link>)}</nav>
+      </div>
+      <div className="forms">
       {missing.length > 0 && <div className="note warn" style={{ marginBottom: 'var(--s5)' }}><p className="strong">Still empty</p><ul>{missing.map((m) => <li key={String(m)}>{m}</li>)}</ul></div>}
-      <nav className="tabs" aria-label="Settings">{TABS.map(([t, l]) => <Link key={t} href={`/settings?tab=${t}`} aria-current={t === tab ? 'page' : undefined}>{l}</Link>)}</nav>
       {tab === 'brand' && <ActionForm key="b" action={saveBrand} submit="Save brand">
         <Text label="Company name" name="name" w="w6" value={a.name} required /><Text label="Tagline" name="tagline" w="w6" value={a.tagline} />
         <Text label="Phone" name="phone" w="w6" value={a.phone} /><Text label="Email" name="email" w="w6" value={a.email} /><Text label="Website" name="website" w="w6" value={a.website} />

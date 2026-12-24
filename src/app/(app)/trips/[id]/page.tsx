@@ -33,7 +33,7 @@ export default async function Trip({ params }: { params: Promise<{ id: string }>
               : q.status === 'sent' ? move('accepted', 'Customer accepted', 'btn go') : move('sent', 'Mark as sent', 'btn go')}
         </div>
       </div>
-      <div className="sheet"><Strip start={q.start_date} nights={q.nights} items={q.items} /></div>
+      <div><Strip start={q.start_date} nights={q.nights} items={q.items} /></div>
       <div className="trip">
         <div className="preview">
           <iframe tabIndex={0} className="pdf" title="Itinerary preview" src={`/trips/${id}/pdf?v=${version}`} />

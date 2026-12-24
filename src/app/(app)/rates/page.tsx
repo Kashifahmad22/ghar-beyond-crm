@@ -19,9 +19,9 @@ export default async function Rates({ searchParams }: { searchParams: Promise<{ 
       <div className="head">
         <div><h1>Rates</h1><p className="muted">Only owners see this page. Staff and other agencies see names and final prices.</p></div>
         <div className="row"><Link className="btn quiet" href={`/rates/new?kind=${kind[0]}`}>Add {kind[2] === 'activity' ? 'an' : 'a'} {kind[2]}</Link><Link className="btn go" href="/rates/upload">Upload a rate sheet</Link></div>
+        <nav className="tabs" aria-label="Kind">{KINDS.map(([k, t]) => <Link key={k} href={`/rates?kind=${k}`} aria-current={k === kind[0] ? 'page' : undefined}>{t}</Link>)}</nav>
       </div>
-      <div className="sheet">
-      <nav className="tabs" aria-label="Kind">{KINDS.map(([k, t]) => <Link key={k} href={`/rates?kind=${k}`} aria-current={k === kind[0] ? 'page' : undefined}>{t}</Link>)}</nav>
+      <div>
       <form className="filters">
         <input type="hidden" name="kind" value={kind[0]} />
         <select name="destination" defaultValue={p.destination ?? ''} aria-label="Destination"><option value="">All destinations</option>{destinations.map((d) => <option key={d}>{d}</option>)}</select>

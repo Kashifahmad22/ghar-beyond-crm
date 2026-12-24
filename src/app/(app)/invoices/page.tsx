@@ -10,7 +10,7 @@ export default async function Invoices() {
   return (
     <>
       <div className="head"><div><h1>Invoices</h1>{rows.length > 0 && <p className="muted">{rupees(due)} still to be received.</p>}</div></div>
-      <div className="sheet">
+      <div>
       {!rows.length ? <div className="empty"><h2>No invoices yet</h2><p>When a customer accepts a trip, open it and press Make the invoice.</p><Link className="btn" href="/trips">Go to trips</Link></div> : (
         <div className="scroll"><table className="list"><thead><tr><th>Number</th><th>Customer</th><th>Date</th><th>Status</th><th className="num">Total</th><th className="num">Balance</th></tr></thead>
           <tbody>{rows.map((r) => { const left = r.total - r.paid; const s = r.status === 'cancelled' ? 'cancelled' : left <= 0 ? 'paid' : 'sent'; return (

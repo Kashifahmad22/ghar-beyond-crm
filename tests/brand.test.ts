@@ -5,7 +5,7 @@ const agencies: [string, string][] = [['#002b5b', '#fb8000'], ['#ffee00', '#1111
 test.each(agencies)('every text stays readable for %s with %s', (color_primary, color_accent) => {
   const s = shades({ color_primary, color_accent });
   for (const [text, on] of [['#ffffff', s.navy], ['#ffffff', s.deep], ['#ffffff', s['navy-2']], [s.soft, s.navy], [s.soft, s['navy-2']], [s.soft, s.deep], [s.deep, s.orange], [s.deep, s.gold], [s.gold, s['navy-2']],
-    [s.blue, '#ffffff'], [s.blue, s.wash], [s.muted, '#ffffff'], [s.muted, s.wash], [s.muted, s.page], [s.ink, s.page], [s.navy, s['wash-2']]]) expect(contrast(text, on), `${text} on ${on}`).toBeGreaterThanOrEqual(4.5);
+    [s.blue, '#ffffff'], [s.blue, s.wash], [s.muted, '#ffffff'], [s.muted, s.wash], [s.muted, s['wash-2']], [s.ink, s.wash], [s.navy, s['wash-2']]]) expect(contrast(text, on), `${text} on ${on}`).toBeGreaterThanOrEqual(4.5);
 });
 test('field edges can be seen', () => agencies.forEach(([color_primary, color_accent]) => expect(contrast(shades({ color_primary, color_accent })['rule-strong'], '#ffffff')).toBeGreaterThan(3)));
 test('the logo keeps its exact colours', () => expect(shades(LOGO)).toMatchObject({ navy: '#002b5b', orange: '#fb8000' }));

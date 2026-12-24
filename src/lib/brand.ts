@@ -31,7 +31,7 @@ export function shades({ color_primary, color_accent }: Brand) {
     navy, deep, 'navy-2': until(fromHsl(h, s, l + 0.06), white, 8, '#000000'),
     orange: accent, gold: until(fromHsl((ah + 12) % 360, as, al), navy, 5.5, white),
     blue: until(fromHsl(h, s * 0.8, l + 0.17), white, 5.6, '#000000'),
-    page: tint(0.06), wash: tint(0.03), 'wash-2': tint(0.08), rule: tint(0.13), 'rule-strong': until(tint(0.5), white, 3.3, '#000000'), soft: mix(white, navy, 0.8),
+    wash: tint(0.03), 'wash-2': tint(0.08), rule: tint(0.13), 'rule-strong': until(tint(0.5), white, 3.3, '#000000'), soft: mix(white, navy, 0.8),
     ink: mix(navy, '#1a1a1a', 0.6), muted: until(mix(navy, '#8a8f96', 0.45), white, 5.6, '#000000'),
   };
 }

@@ -9,7 +9,7 @@ export default async function Team() {
   return (
     <>
       <div className="head"><div><h1>Team</h1><p className="muted">Staff can build trips and invoices. They see final prices, never actual rates, markup or commission.</p></div></div>
-      <div className="sheet narrow">
+      <div className="forms">
       <div className="scroll"><table className="list"><thead><tr><th>Name</th><th>Role</th><th>New password</th><th>Login</th></tr></thead><tbody>{users.map((u) => (
         <tr key={u.id}><td className="l-main"><span className="strong">{u.name}</span><div className="muted small">{u.email}</div></td><td className="l-end">{u.role === 'owner' ? 'Owner' : 'Staff'}</td>
           <td className="l-wide">{u.id !== v.id && <details><summary className="small">Set a new password</summary><ActionForm action={resetPassword.bind(null, u.id)} submit="Set password" reset><Text label="New password" name="password" type="password" autoComplete="new-password" required /></ActionForm></details>}</td>
