@@ -120,6 +120,16 @@ try {
   for (const h of [new RegExp(`VendorSecret${run}`), /351700|221300|381900|3,517|2,213|3,819/, new RegExp(`${cost * 100}(?!\\d)`)]) assert.doesNotMatch(partner.seen, h, `partner received ${h}`);
   step(`partner pays the marked-up ${rs(pays)}, and cannot see actual rates or other customers`);
 
+  for (const path of ['/trips', '/trips/new', trip, trip + '/edit', '/invoices', invoice, '/customers', '/rates', '/rates?kind=vehicle', '/rates?kind=activity', '/rates/new?kind=hotel', '/rates/new?kind=vehicle', '/rates/new?kind=activity', '/rates/upload', '/packages', '/packages/new', '/settings', '/settings?tab=pricing', '/settings?tab=texts', '/team', '/agencies', '/account']) {
+    await owner.goto(base + path); await owner.waitForLoadState('networkidle');
+    const text = await owner.locator('main').innerText();
+    assert.doesNotMatch(text, /did not load|not here/, `${path} is broken`); assert.ok(text.length > 20, `${path} is empty`);
+  }
+  await owner.goto(base + '/settings');
+  await owner.setInputFiles('[name=logo]', 'assets/logo.png'); await owner.click('text=Save brand'); await owner.waitForSelector('.note.good');
+  await owner.goto(base + '/settings?tab=texts'); await owner.click('text=Save texts'); await owner.waitForSelector('.note.good');
+  step('every page opens, and each settings tab saves');
+
   const nobody = await (await browser.newContext()).newPage();
   await nobody.goto(base + trip); assert.match(nobody.url(), /\/login$/);
   await nobody.goto(base + invoice + '/pdf').catch(() => {}); assert.match(nobody.url(), /\/login$/);
@@ -127,7 +137,7 @@ try {
 
   for (const [w, n] of [[390, 'phone'], [768, 'tablet']]) {
     await owner.setViewportSize({ width: w, height: 844 });
-    for (const path of ['/trips', '/trips/new', trip, '/rates', '/settings?tab=pricing', '/customers', '/invoices']) {
+    for (const path of ['/trips', '/trips/new', trip, '/rates', '/settings', '/settings?tab=pricing', '/settings?tab=texts', '/customers', '/invoices']) {
       await owner.goto(base + path); await owner.waitForLoadState('networkidle');
       const over = await owner.evaluate(() => [...document.querySelectorAll('main *, header *')].filter((e) => !e.closest('.scroll, .strip, .visually-hidden') && e.getBoundingClientRect().right > innerWidth + 1).length);
       assert.equal(over, 0, `${path} is wider than a ${n}`);

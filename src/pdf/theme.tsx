@@ -6,7 +6,10 @@ import type { Agency } from '@/lib/agency';
 const font = (f: string) => path.join(process.cwd(), 'assets/fonts', f);
 Font.register({ family: 'DM Sans', fonts: [{ src: font('DMSans_400Regular.ttf') }, { src: font('DMSans_700Bold.ttf'), fontWeight: 700 }] });
 Font.register({ family: 'Devanagari', fonts: [{ src: font('NotoSansDevanagari_400Regular.ttf') }, { src: font('NotoSansDevanagari_700Bold.ttf'), fontWeight: 700 }] });
-Font.register({ family: 'Playfair', src: font('PlayfairDisplay_600SemiBold.ttf') });
+Font.register({ family: 'Playfair', fonts: [
+  { src: font('PlayfairDisplay_600SemiBold.ttf') }, { src: font('PlayfairDisplay_800ExtraBold.ttf'), fontWeight: 800 },
+] });
+Font.register({ family: 'Playfair Italic', src: font('PlayfairDisplay_600SemiBold_Italic.ttf') });
 Font.registerHyphenationCallback((w) => [w]);
 
 export const INK = '#263746', MUTED = '#566572', RULE = '#dbe3e9';
@@ -19,6 +22,12 @@ const luminance = (hex: string) => {
 };
 /** White or dark text, whichever reads better on the agency's own colour. */
 export const textOn = (hex: string) => (1.05 / (luminance(hex) + 0.05) >= 4.5 ? '#ffffff' : '#14202b');
+/** The agency's accent, darkened just until it reads as small text on white. */
+export const accentText = (hex: string) => {
+  let c = hex;
+  while (1.05 / (luminance(c) + 0.05) < 4.5) c = '#' + [1, 3, 5].map((i) => Math.floor(parseInt(c.slice(i, i + 2), 16) * 0.94).toString(16).padStart(2, '0')).join('');
+  return c;
+};
 
 export const s = StyleSheet.create({
   page: { fontFamily: ['DM Sans', 'Devanagari'], fontSize: 9, color: INK, paddingTop: 30, paddingBottom: 50, paddingHorizontal: 36 },
@@ -40,9 +49,9 @@ export function Letterhead({ a, title, facts }: { a: Agency; title: string; fact
       <View style={[s.row, { alignItems: 'center', gap: 11, width: 315 }]}>
         {logo && <Image src={logo} style={{ height: 60, width: 68, objectFit: 'contain' }} />}
         <View style={{ flex: 1 }}>
-          <Text style={{ fontFamily: ['Playfair', 'Devanagari'], fontSize: 16, lineHeight: 1.2, color: a.color_primary }}>{a.name}</Text>
-          {a.tagline ? <Text style={[s.muted, { fontSize: 8, lineHeight: 1.35 }]}>{a.tagline}</Text> : null}
-          {a.address ? <Text style={{ fontSize: 8, lineHeight: 1.35, marginTop: 3 }}>{a.address}</Text> : null}
+          <Text style={{ fontFamily: ['Playfair', 'Devanagari'], fontSize: 20, fontWeight: 800, lineHeight: 1.15, color: a.color_primary }}>{a.name}</Text>
+          {a.tagline ? <Text style={{ fontFamily: ['Playfair Italic', 'Devanagari'], fontSize: 10, lineHeight: 1.3, marginTop: 1, color: accentText(a.color_accent) }}>{a.tagline}</Text> : null}
+          {a.address ? <Text style={{ fontSize: 8, lineHeight: 1.35, marginTop: 4 }}>{a.address}</Text> : null}
           {a.gstin ? <Text style={{ fontSize: 8, lineHeight: 1.35 }}>GSTIN {a.gstin}</Text> : null}
         </View>
       </View>

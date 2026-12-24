@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { saveBrand, savePricing, saveTexts } from '@/actions/admin';
-import { ActionForm, Field, Select, Text } from '@/components/forms';
+import { ActionForm, Color, Select, Text } from '@/components/forms';
 import { getAgency, STATES } from '@/lib/agency';
 import { requireOwner } from '@/lib/session';
 import type { Adjust } from '@/lib/types';
@@ -9,7 +9,7 @@ const TABS = [['brand', 'Brand'], ['pricing', 'Pricing and GST'], ['texts', 'Ter
 export default async function Settings({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const v = await requireOwner();
   const a = await getAgency(v.agencyId);
-  const tab = TABS.find(([t]) => t === 'x') ? '' : ((await searchParams).tab ?? 'brand');
+  const asked = (await searchParams).tab, tab = TABS.some(([t]) => t === asked) ? asked : 'brand';
   const adjust = (key: string, label: string, x: Adjust, unit: string, hint?: string) => <>
     <Text label={label} name={key} type="number" min={0} step="any" w="w6" value={x.type === 'flat' ? x.value / 100 : x.value} hint={hint} />
     <Select label="Counted as" name={`${key}_type`} w="w6" value={x.type} options={[['flat', `₹ ${unit}`], ['percent', '% of the rate']]} /></>;
@@ -25,8 +25,8 @@ export default async function Settings({ searchParams }: { searchParams: Promise
         <Select label="State" name="state" w="w6" value={a.state} options={['', ...STATES]} /><Text label="Address" name="address" value={a.address} />
         <Text label="Logo" name="logo" type="file" w="w6" accept="image/png,image/jpeg" hint={a.logo ? 'A logo is set. Choose a file to replace it.' : 'PNG or JPG, up to 2 MB.'} />
         <Text label="Prefix for numbers" name="quote_prefix" w="w6" value={a.quote_prefix} maxLength={5} hint="GB gives GB-2026-0001." />
-        <Field label="Main colour" w="w6">{(id) => <input id={id} type="color" name="color_primary" defaultValue={a.color_primary} />}</Field>
-        <Field label="Accent colour" w="w6">{(id) => <input id={id} type="color" name="color_accent" defaultValue={a.color_accent} />}</Field>
+        <Color label="Main colour" name="color_primary" value={a.color_primary} />
+        <Color label="Accent colour" name="color_accent" value={a.color_accent} />
       </ActionForm>}
       {tab === 'pricing' && <ActionForm key="p" action={savePricing} submit="Save pricing">
         <p className="w12 field muted">Markup is added to every actual rate before anyone else sees a price. {v.isHost && 'Other agencies are charged your rate plus this markup.'}</p>

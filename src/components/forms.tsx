@@ -70,6 +70,9 @@ export function Field({ label, w = 'w12', hint, children }: { label: string; w?:
   const id = useId();
   return <div className={`field ${w}`}><label htmlFor={id}>{label}</label>{children(id)}{hint && <span className="hint">{hint}</span>}</div>;
 }
+/** Exists because a page rendered on the server cannot hand Field a function. */
+export const Color = ({ label, name, value }: { label: string; name: string; value: string }) =>
+  <Field label={label} w="w6">{(id) => <input id={id} type="color" name={name} defaultValue={value} />}</Field>;
 export function Text({ label, name, value, w, type = 'text', hint, required, area, ...rest }: {
   label: string; name: string; value?: string | number; w?: string; type?: string; hint?: string; required?: boolean; area?: boolean; [k: string]: unknown;
 }) {

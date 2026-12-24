@@ -14,7 +14,7 @@ if (!host) {
   // Contact details are the ones on gharbeyond.com and the company poster.
   host = await one<{ id: number }>(
     `insert into agencies (is_host, name, tagline, phone, email, website, address, state, logo, logo_mime, quote_prefix, invoice_prefix, documents)
-     values (true, 'Ghar Beyond', 'Aap ghoomiye befikr, baaki hum hain na', '+91 70441 73849, +91 76310 47659', 'gharbeyond@gmail.com', 'www.gharbeyond.com',
+     values (true, 'Ghar Beyond', 'Jaha se Har safar Shuru Hota hai', '+91 70441 73849, +91 76310 47659', 'gharbeyond@gmail.com', 'www.gharbeyond.com',
        'Dwarika Nagar, Ward No. 43, behind Jaymangal Petrol Pump, Khatopur, Begusarai, Bihar 851129', 'Bihar', $1, 'image/png', 'GB', 'GB', $2) returning id`,
     [readFileSync('assets/logo.png'), 'Original government photo ID for every adult (Aadhaar, voter ID, driving licence or passport)\nSchool ID or birth certificate for children\nA printed or saved copy of this itinerary']);
 
@@ -43,6 +43,8 @@ if (!host) {
   });
   console.log('Ghar Beyond is set up with 11 starting packages.');
 }
+// The first tagline was replaced. One the owner has written is left alone.
+await many(`update agencies set tagline='Jaha se Har safar Shuru Hota hai' where is_host and tagline='Aap ghoomiye befikr, baaki hum hain na'`);
 if (!(await one('select 1 from users where agency_id=$1 and role=$2', [host!.id, 'owner']))) {
   if (!OWNER_EMAIL || !OWNER_PASSWORD || OWNER_PASSWORD.length < 10) {
     console.error('Set OWNER_NAME, OWNER_EMAIL and OWNER_PASSWORD (10 characters or more) and run this again.');
