@@ -18,7 +18,7 @@ export function ItemForm({ id, initial, destinations }: { id: number | null; ini
       <Message result={result} />
       <div className="row">
         <button className="btn" disabled={pending}>{pending ? 'Saving' : 'Save'}</button>
-        {id && <ActionButton className="btn danger" action={() => removeItemAction(id)} go={`/rates?kind=${v.kind}`} confirm={`Remove ${v.name} from the rate list? Trips already made are not changed.`}>Remove</ActionButton>}
+        {id && <ActionButton className="btn danger" action={() => removeItemAction(id)} confirm={`Remove ${v.name} from the rate list? Trips already made are not changed.`}>Remove</ActionButton>}
       </div>
     </form>
   );

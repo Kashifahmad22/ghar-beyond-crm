@@ -1,5 +1,6 @@
 'use server';
 import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { attempt } from './result';
 import { many, one } from '@/lib/db';
@@ -101,10 +102,12 @@ export async function saveCustomerForm(customerId: number, f: FormData) {
 }
 export async function deleteTrip(quoteId: number) {
   const v = await requireOwner();
-  return attempt(async () => {
+  const done = await attempt(async () => {
     const r = await many(`delete from quotes q where q.agency_id=$1 and q.id=$2 and not exists (select 1 from invoices i where i.quote_id=q.id) returning id`, [v.agencyId, id.parse(quoteId)]);
     if (!r.length) throw new PriceError('A quotation that ever had an invoice cannot be deleted.');
     revalidatePath('/trips', 'layout');
     return {};
   });
+  if (done.ok) redirect('/trips'); // from here, because the page the browser is on no longer exists
+  return done;
 }

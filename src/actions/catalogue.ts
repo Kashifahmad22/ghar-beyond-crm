@@ -1,5 +1,6 @@
 'use server';
 import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
 import { after } from 'next/server';
 import { z } from 'zod';
 import { attempt, firstIssue } from './result';
@@ -87,7 +88,9 @@ export async function saveItemForm(itemId: number | null, data: unknown) {
 }
 export async function removeItemAction(itemId: number) {
   const v = await requireOwner();
-  return attempt(async () => { await removeItem(v.agencyId, id.parse(itemId)); revalidatePath('/rates', 'layout'); return {}; });
+  const done = await attempt(async () => { await removeItem(v.agencyId, id.parse(itemId)); revalidatePath('/rates', 'layout'); return {}; });
+  if (done.ok) redirect('/rates');
+  return done;
 }
 export async function savePackageForm(packageId: number | null, data: unknown) {
   const v = await requireOwner();
@@ -101,5 +104,7 @@ export async function savePackageForm(packageId: number | null, data: unknown) {
 }
 export async function removePackage(packageId: number) {
   const v = await requireOwner();
-  return attempt(async () => { await many('delete from packages where agency_id=$1 and id=$2', [v.agencyId, id.parse(packageId)]); revalidatePath('/packages'); return {}; });
+  const done = await attempt(async () => { await many('delete from packages where agency_id=$1 and id=$2', [v.agencyId, id.parse(packageId)]); revalidatePath('/packages'); return {}; });
+  if (done.ok) redirect('/packages');
+  return done;
 }

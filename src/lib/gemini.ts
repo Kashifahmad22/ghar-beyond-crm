@@ -6,7 +6,7 @@ export class ReadError extends Error {}
 
 type Part = { text: string } | { inline_data: { mime_type: string; data: string } };
 
-const SHEET_MODELS = 'gemini-3.8-flash,gemini-3.8-flash,gemini-3.5-flash-lite';
+const SHEET_MODELS = 'gemini-3.8-flash,gemini-3.5-flash-lite,gemini-3.5-flash-lite';
 const TEXT_MODELS = 'gemini-3.5-flash-lite,gemini-3.8-flash,gemini-3.5-flash-lite';
 
 /** Tries each model in turn: a busy or slow one is common, and the next usually answers. */
@@ -14,7 +14,7 @@ async function ask(job: 'sheet' | 'text', parts: Part[], schema: object): Promis
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new ReadError('Gemini is not connected yet. Add GEMINI_API_KEY to the server settings.');
   const models = ((job === 'sheet' ? process.env.GEMINI_SHEET_MODELS : process.env.GEMINI_TEXT_MODELS) || (job === 'sheet' ? SHEET_MODELS : TEXT_MODELS)).split(',');
-  const wait = job === 'sheet' ? 120_000 : 20_000;
+  const wait = job === 'sheet' ? 75_000 : 20_000;
   let problem = new ReadError('Gemini is very busy right now. Try again in a few minutes.');
   for (const model of models) {
     try {

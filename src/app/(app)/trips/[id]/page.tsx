@@ -44,8 +44,8 @@ export default async function Trip({ params }: { params: Promise<{ id: string }>
           {gaps.length > 0 && <p className="note warn">No hotel for {gaps.length === 1 ? 'night' : 'nights'} {gaps.join(', ')}. The itinerary shows {count(q.nights - gaps.length, 'night')} of stay.</p>}
           {owner && q.price.warnings.length > 0 && <ul className="note warn">{q.price.warnings.map((w) => <li key={w}>{w}</li>)}</ul>}
           {!invoice && <div className="row">{q.status !== 'draft' && move('draft', 'Back to draft')}{q.status !== 'lost' && move('lost', 'Customer declined')}
-            {owner && <ActionButton className="btn danger" action={deleteTrip.bind(null, id)} go="/trips" confirm={`Delete ${q.number}? This cannot be undone.`}>Delete</ActionButton>}</div>}
-          <section className="section"><h2>Day plan</h2><Days key={version} id={id} initial={q.days} /></section>
+            {owner && <ActionButton className="btn danger" action={deleteTrip.bind(null, id)} confirm={`Delete ${q.number}? This cannot be undone.`}>Delete</ActionButton>}</div>}
+          <section className="section"><h2>Day plan</h2><Days id={id} initial={q.days} /></section>
         </div>
       </div>
     </>

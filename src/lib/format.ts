@@ -2,7 +2,7 @@ import type { Basis, Rate } from './types';
 
 export const rupees = (paise: number) => {
   const whole = paise % 100 === 0;
-  return '₹' + (paise / 100).toLocaleString('en-IN', { minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: 2 });
+  return (paise < 0 ? '−₹' : '₹') + (Math.abs(paise) / 100).toLocaleString('en-IN', { minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: 2 });
 };
 export const toPaise = (rupeeText: string | number) => Math.round(Number(rupeeText) * 100);
 

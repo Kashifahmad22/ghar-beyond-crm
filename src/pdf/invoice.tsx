@@ -24,7 +24,7 @@ export function InvoicePdf({ a, i, payments }: { a: Agency; i: Invoice; payments
         </View>
         <View style={{ flex: 1 }}><Heading a={a}>From</Heading>
           <Text style={s.bold}>{a.name}</Text>
-          {[a.address, a.state, d.gstin && `GSTIN ${d.gstin}`].filter(Boolean).map((l) => <Text key={l}>{l}</Text>)}
+          {[a.address, a.state, d.gstin && `GSTIN ${d.gstin}`, d.gstin && `Place of supply: ${d.customer.state || a.state}`].filter(Boolean).map((l) => <Text key={l}>{l}</Text>)}
         </View>
       </View>
       <View style={s.section}>

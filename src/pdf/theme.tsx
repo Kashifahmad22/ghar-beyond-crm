@@ -1,6 +1,6 @@
 import { Document, Font, Image, Page, StyleSheet, Text, View } from '@react-pdf/renderer';
 import path from 'node:path';
-import type { ReactNode } from 'react';
+import { Children, type ReactNode } from 'react';
 import type { Agency } from '@/lib/agency';
 
 const font = (f: string) => path.join(process.cwd(), 'assets/fonts', f);
@@ -18,7 +18,7 @@ const luminance = (hex: string) => {
 export const textOn = (hex: string) => (1.05 / (luminance(hex) + 0.05) >= 4.5 ? '#ffffff' : '#14202b');
 
 export const s = StyleSheet.create({
-  page: { fontFamily: ['DM Sans', 'Devanagari'], fontSize: 9.5, lineHeight: 1.45, color: INK, paddingTop: 34, paddingBottom: 58, paddingHorizontal: 40 },
+  page: { fontFamily: ['DM Sans', 'Devanagari'], fontSize: 9.5, color: INK, paddingTop: 34, paddingBottom: 58, paddingHorizontal: 40 },
   h1: { fontFamily: ['Playfair', 'Devanagari'], fontSize: 26, lineHeight: 1.15 },
   h2: { fontFamily: ['Playfair', 'Devanagari'], fontSize: 15, lineHeight: 1.2, marginBottom: 7 },
   section: { marginTop: 20 },
@@ -44,8 +44,13 @@ export function Letterhead({ a, right }: { a: Agency; right: ReactNode }) {
     </View>
   );
 }
-export const Heading = ({ a, children }: { a: Agency; children: ReactNode }) => <Text minPresenceAhead={50} style={[s.h2, { color: a.color_primary }]}>{children}</Text>;
+export const Heading = ({ a, children }: { a: Agency; children: ReactNode }) => <Text style={[s.h2, { color: a.color_primary }]}>{children}</Text>;
 
+/** A headed section whose heading never stands alone at the foot of a page. */
+export function Section({ a, title, children }: { a: Agency; title: string; children: ReactNode }) {
+  const [first, ...rest] = Children.toArray(children);
+  return <View style={s.section}><View wrap={false}><Heading a={a}>{title}</Heading>{first}</View>{rest}</View>;
+}
 export const Bullets = ({ a, items }: { a: Agency; items: readonly string[] }) => (
   <View style={{ gap: 3 }}>
     {items.map((t, i) => (
@@ -60,7 +65,8 @@ export function Sheet({ a, title, children }: { a: Agency; title: string; childr
   return (
     <Document title={title} author={a.name}>
       <Page size="A4" style={s.page}>
-        {children}
+        {/* Line height stays off the page itself: with it there, react-pdf drops the footer. */}
+        <View style={{ lineHeight: 1.45 }}>{children}</View>
         <View style={s.footer} fixed>
           <Text style={{ maxWidth: 420 }}>{[a.phone, a.email, a.website].filter(Boolean).join('   ')}</Text>
           <Text render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`} />

@@ -1,11 +1,12 @@
 import { Image, Text, View } from '@react-pdf/renderer';
+import type { ReactElement } from 'react';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import type { Agency } from '@/lib/agency';
 import { addDays, count, date, duration, linesOf, party, rupees } from '@/lib/format';
 import type { PublicPrice, Day, Traveller } from '@/lib/types';
 import type { StoredItem } from '@/lib/quotes';
-import { Bullets, Heading, INK, Letterhead, RULE, s, Sheet, textOn, WASH } from './theme';
+import { Bullets, Heading, INK, Letterhead, RULE, s, Section, Sheet, textOn, WASH } from './theme';
 
 /** Everything the customer's copy may contain. The price has no breakdown by design. */
 export type ItineraryData = {
@@ -53,20 +54,18 @@ export function Itinerary({ a, q }: { a: Agency; q: ItineraryData }) {
       </View>
       {q.travellers.length > 0 && <Text style={s.muted}>{q.travellers.map((t) => [t.name, t.gender, t.age && `${t.age} yrs`].filter(Boolean).join(', ')).join('; ')}</Text>}
 
-      {q.days.length > 0 && <View style={s.section}>
-        <Heading a={a}>Day by day</Heading>
+      {q.days.length > 0 && <Section a={a} title="Day by day">
         {q.days.map((d, n) => (
           <View key={n} wrap={false} style={[s.row, { gap: 14, paddingVertical: 9, borderTopWidth: 0.7, borderTopColor: RULE }]}>
             <View style={{ width: 74 }}><Text style={[s.bold, { color: a.color_primary }]}>Day {n + 1}</Text><Text style={[s.muted, { fontSize: 8.5 }]}>{date(addDays(q.start_date, n), true)}</Text></View>
             <View style={{ flex: 1 }}><Text style={[s.bold, { fontSize: 10.5 }]}>{d.title}</Text><Text>{d.description}</Text></View>
           </View>
         ))}
-      </View>}
+      </Section>}
 
-      {stays.length > 0 && <View style={s.section}>
-        <Heading a={a}>Where you stay</Heading>
-        <Row head><Cell w="38%">Hotel</Cell><Cell w="32%">Room and meals</Cell><Cell w="18%">Check in</Cell><Cell w="12%">Nights</Cell></Row>
-        {stays.map((h) => (
+      {stays.length > 0 && <Section a={a} title="Where you stay">
+        {[<Row head key="head"><Cell w="38%">Hotel</Cell><Cell w="32%">Room and meals</Cell><Cell w="18%">Check in</Cell><Cell w="12%">Nights</Cell></Row>,
+        ...stays.map((h) => (
           <Row key={h.id}>
             <View style={{ width: '38%', paddingRight: 8 }}>
               <Text style={s.bold}>{h.label}</Text>
@@ -78,11 +77,10 @@ export function Itinerary({ a, q }: { a: Agency; q: ItineraryData }) {
             </View>
             <Cell w="18%">{date(addDays(q.start_date, h.day - 1))}</Cell><Cell w="12%">{String(h.units)}</Cell>
           </Row>
-        ))}
-      </View>}
+        ))].reduce<ReactElement[]>((rows, r, n) => (n === 1 ? [<View key="first">{rows[0]}{r}</View>] : [...rows, r]), [])}
+      </Section>}
 
-      {rides.length > 0 && <View style={s.section}>
-        <Heading a={a}>How you travel</Heading>
+      {rides.length > 0 && <Section a={a} title="How you travel">
         {rides.map((v) => {
           const daily = v.option?.includes('"day"');
           return (
@@ -95,9 +93,9 @@ export function Itinerary({ a, q }: { a: Agency; q: ItineraryData }) {
             </Row>
           );
         })}
-      </View>}
+      </Section>}
 
-      <View style={[s.section, s.row, { gap: 24 }]}>
+      <View wrap={lists.some(([, l]) => l.length > 20)} style={[s.section, s.row, { gap: 24 }]}>
         {lists.map(([title, items]) => items.length > 0 && <View key={title} style={{ flex: 1 }}><Heading a={a}>{title}</Heading><Bullets a={a} items={items} /></View>)}
       </View>
 
@@ -108,7 +106,7 @@ export function Itinerary({ a, q }: { a: Agency; q: ItineraryData }) {
       </View>
       {q.notes ? <View style={s.section}><Heading a={a}>Please note</Heading><Text>{q.notes}</Text></View> : null}
       {([['Documents to carry', a.documents], ['Cancellation policy', a.cancellation], ['Terms and conditions', a.terms]] as const).map(([t, body]) =>
-        body.trim() ? <View key={t} style={s.section}><Heading a={a}>{t}</Heading><Bullets a={a} items={linesOf(body)} /></View> : null)}
+        body.trim() ? <Section key={t} a={a} title={t}>{linesOf(body).map((l, n) => <View key={n} style={{ marginBottom: 3 }}><Bullets a={a} items={[l]} /></View>)}</Section> : null)}
     </Sheet>
   );
 }

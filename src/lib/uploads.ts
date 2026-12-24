@@ -35,11 +35,11 @@ async function sheetText(bytes: Buffer) {
 }
 
 export type Upload = { id: number; name: string; mime: string; status: 'reading' | 'ready' | 'failed' | 'saved'; result: Extraction | null; error: string; created_at: Date; stuck: boolean };
-const COLS = `id, name, mime, status, result, error, created_at, (status='reading' and started_at < now() - interval '7 minutes') as stuck`;
+const COLS = `id, name, mime, status, result, error, created_at, (status='reading' and started_at < now() - interval '5 minutes') as stuck`;
 
 export const getUpload = (agencyId: number, id: number) => one<Upload>(`select ${COLS} from uploads where agency_id=$1 and id=$2`, [agencyId, id]);
 export const listUploads = (agencyId: number) =>
-  many<Omit<Upload, 'result'>>(`select id, name, mime, status, error, created_at, (status='reading' and started_at < now() - interval '7 minutes') as stuck from uploads where agency_id=$1 order by id desc limit 30`, [agencyId]);
+  many<Omit<Upload, 'result'>>(`select id, name, mime, status, error, created_at, (status='reading' and started_at < now() - interval '5 minutes') as stuck from uploads where agency_id=$1 order by id desc limit 30`, [agencyId]);
 
 export const addUpload = async (agencyId: number, userId: number, name: string, mime: string, bytes: Buffer | null) =>
   (await one<{ id: number }>('insert into uploads (agency_id,user_id,name,mime,bytes) values ($1,$2,$3,$4,$5) returning id', [agencyId, userId, name.slice(0, 200), mime, bytes]))!.id;

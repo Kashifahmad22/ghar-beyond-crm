@@ -65,7 +65,10 @@ export function Builder({ id, initial, customerId, customers, choices, packages,
       let units = 1; while (day + units <= t.nights && !taken.has(day + units)) units++;
       set({ items: [...t.items, { ...base, day, units, qty: Math.max(1, Math.ceil(t.adults / 2)) }] });
     } else if (c.kind === 'vehicle') set({ items: [...t.items, { ...base, day: 1, units: t.nights + 1, qty: 1 }] });
-    else set({ items: [...t.items, { ...base, day: Math.min(2, t.nights + 1), units: 1, qty: t.adults + t.children }] });
+    else {
+      const planned = t.days.findIndex((d) => `${d.title} ${d.description}`.toLowerCase().includes(c.name.toLowerCase()));
+      set({ items: [...t.items, { ...base, day: planned < 0 ? Math.min(2, t.nights + 1) : planned + 1, units: 1, qty: t.adults + t.children }] });
+    }
   };
   const usePackage = (p?: PackageChoice) => p && set({ title: t.title || p.title, destination: p.destination, nights: p.nights, days: p.days, inclusions: p.inclusions, exclusions: p.exclusions });
   const int = (v: string, min: number, max: number) => Math.min(max, Math.max(min, Math.trunc(Number(v)) || min));
@@ -107,11 +110,11 @@ export function Builder({ id, initial, customerId, customers, choices, packages,
         </section>
         <section className="section"><h2>Trip</h2>
           <div className="fields">
-            {!id && packages.length > 0 && <Field label="Start from a package" w="w12" hint="Fills in the destination, nights and day titles. You can change all of it.">{(fid) => <select id={fid} defaultValue="" onChange={(e) => usePackage(packages.find((p) => p.id === Number(e.target.value)))}><option value="">No package</option>{packages.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}</select>}</Field>}
+            {!id && packages.length > 0 && <Field label="Start from a package" w="w12" hint="Fills in the destination, nights and day titles. If you then change the nights, Gemini plans the days afresh.">{(fid) => <select id={fid} defaultValue="" onChange={(e) => usePackage(packages.find((p) => p.id === Number(e.target.value)))}><option value="">No package</option>{packages.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}</select>}</Field>}
             <Field label="Title" w="w8">{(fid) => <input id={fid} required value={t.title} onChange={(e) => set({ title: e.target.value })} />}</Field>
             <Field label="Destination" w="w4">{(fid) => <><input id={fid} required list="places" value={t.destination} onChange={(e) => set({ destination: e.target.value })} /><datalist id="places">{destinations.map((d) => <option key={d} value={d} />)}</datalist></>}</Field>
             <Field label="Starts" w="w4">{(fid) => <input id={fid} type="date" required value={t.start_date} onChange={(e) => set({ start_date: e.target.value })} />}</Field>
-            {number('Nights', t.nights, (n) => set({ nights: n }), 'w2', 0, 60)}
+            {number('Nights', t.nights, (n) => set({ nights: n, ...(!id && { days: [] }) }), 'w2', 0, 60)}
             {number('Adults', t.adults, (n) => set({ adults: n }), 'w2', 1)}
             {number('Children', t.children, (n) => set({ children: n }))}
             <Field label="Pets" w="w2">{(fid) => <input id={fid} placeholder="None" value={t.pets} onChange={(e) => set({ pets: e.target.value })} />}</Field>

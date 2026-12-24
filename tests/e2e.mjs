@@ -98,6 +98,15 @@ try {
   assert.equal(await staff.getByText('Cancel this invoice').count(), 0);
   step('staff send, get acceptance, invoice, and record a payment; overpayment is refused');
 
+  // delete a trip, a rate and a package: each must land on its list
+  await owner.goto(base + '/packages/new'); await owner.getByLabel('Title').fill(`Pack ${run}`); await owner.getByLabel('Destination').fill('Goa'); await owner.click('text=Save package'); await owner.waitForURL('**/packages');
+  await owner.click(`text=Pack ${run}`); await owner.waitForURL(/packages\/\d+$/); await owner.getByRole('button', { name: 'Remove' }).click(); await owner.waitForURL('**/packages');
+  await owner.goto(base + '/rates/new?kind=activity'); await owner.getByLabel('Activity').fill(`Walk ${run}`); await owner.getByLabel('Destination').fill('Goa'); await owner.getByRole('button', { name: 'Save', exact: true }).click(); await owner.waitForURL('**/rates?kind=activity');
+  await owner.click(`text=Walk ${run}`); await owner.waitForURL(/rates\/\d+$/); await owner.getByRole('button', { name: 'Remove' }).click(); await owner.waitForURL('**/rates');
+  await buildTrip(owner, `Delete me ${run}`, hotel); await owner.click('text=Build itinerary'); await owner.waitForURL(/\/trips\/\d+$/, { timeout: 65000 });
+  await owner.getByRole('button', { name: 'Delete' }).click(); await owner.waitForURL('**/trips'); assert.equal(await owner.getByText(`Delete me ${run}`).count(), 0);
+  step('deleting a trip, a rate or a package returns to its list');
+
   const partner = await login(mail('partner'), PASS);
   const pays = cost + 300 + 800;
   assert.equal(await buildTrip(partner, `Partner customer ${run}`, hotel), rs(pays));

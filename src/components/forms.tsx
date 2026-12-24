@@ -51,6 +51,7 @@ export function ActionButton({ action, children, confirm, go, className = 'btn q
     if (confirm && !window.confirm(confirm)) return;
     start(async () => {
       const r = await action();
+      if (!r) return; // the server is already sending the browser elsewhere
       setResult(r);
       if (r.ok && go) router.push(go.endsWith("/") ? go + (r.id ?? "") : go);
       else if (r.ok) router.refresh();

@@ -26,7 +26,7 @@ export function PackageForm({ id, initial }: { id: number | null; initial: P }) 
       {days.map((d, n) => <div className="fields" key={n}><Field label={`Day ${n + 1}`} w="w4">{(f) => <input id={f} value={d.title} onChange={(e) => up(n, { title: e.target.value })} />}</Field>
         <Field label={`Text for day ${n + 1}`} w="w8">{(f) => <textarea id={f} style={{ minHeight: '4rem' }} value={d.description} onChange={(e) => up(n, { description: e.target.value })} />}</Field></div>)}
       <Message result={result} />
-      <div className="row"><button className="btn" disabled={pending}>{pending ? 'Saving' : 'Save package'}</button>{id && <ActionButton className="btn danger" action={removePackage.bind(null, id)} go="/packages" confirm={`Remove ${initial.title}?`}>Remove</ActionButton>}</div>
+      <div className="row"><button className="btn" disabled={pending}>{pending ? 'Saving' : 'Save package'}</button>{id && <ActionButton className="btn danger" action={removePackage.bind(null, id)} confirm={`Remove ${initial.title}?`}>Remove</ActionButton>}</div>
     </form>
   );
 }
