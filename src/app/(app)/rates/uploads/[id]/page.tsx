@@ -18,7 +18,7 @@ export default async function UploadReview({ params }: { params: Promise<{ id: s
   const failed = u.status === 'failed' || u.stuck, canRetry = u.mime !== 'suggestions';
   return (
     <>
-      <div className="head"><div><h1>{u.name}</h1>{u.status === 'ready' && <p className="muted">Open a row to correct it. Untick what you do not want.</p>}</div><Link href="/rates/upload">All uploads</Link></div>
+      <div className="head"><div><h1 title={u.name}>{u.name}</h1>{u.status === 'ready' && <p className="muted">Open a row to correct it. Untick what you do not want.</p>}</div><Link href="/rates/upload">All uploads</Link></div>
       <div>
       {u.status === 'reading' && !u.stuck && <><Refresher /><div className="empty"><h2>Gemini is reading this</h2><p>This takes from a few seconds to a few minutes. You can leave this page and come back.</p></div></>}
       {failed && <div className="stack narrow"><p className="note bad">{u.error || 'Reading stopped before it finished.'}</p>{canRetry ? <ActionButton className="btn" action={retryUpload.bind(null, u.id)} busy="Starting">Read it again</ActionButton> : <Link className="btn" href="/rates/upload">Start again</Link>}</div>}

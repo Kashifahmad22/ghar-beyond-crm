@@ -8,7 +8,7 @@ export default async function Team() {
   const users = await many('select id, name, email, role, active from users where agency_id=$1 order by active desc, role, lower(name)', [v.agencyId]);
   return (
     <>
-      <div className="head"><div><h1>Team</h1><p className="muted">Staff can build trips and invoices. They see final prices, never actual rates, markup or commission.</p></div></div>
+      <div className="head"><div><h1>Team</h1><p className="muted">Staff see final prices, never actual rates, markup or commission.</p></div></div>
       <div className="forms">
       <div className="scroll"><table className="list"><thead><tr><th>Name</th><th>Role</th><th>New password</th><th>Login</th></tr></thead><tbody>{users.map((u) => (
         <tr key={u.id}><td className="l-main"><span className="strong">{u.name}</span><div className="muted small">{u.email}</div></td><td className="l-end">{u.role === 'owner' ? 'Owner' : 'Staff'}</td>

@@ -9,5 +9,5 @@ export default async function EditItem({ params }: { params: Promise<{ id: strin
   const id = Number((await params).id);
   const item = Number.isSafeInteger(id) ? await ownItem(v.agencyId, id) : undefined;
   if (!item) notFound();
-  return <><div className="head"><h1>{item.name}</h1></div><div><ItemForm id={id} initial={toForm(item, 100)} destinations={await destinationsOf(v.agencyId)} /></div></>;
+  return <><div className="head"><h1 title={item.name}>{item.name}</h1></div><div><ItemForm id={id} initial={toForm(item, 100)} destinations={await destinationsOf(v.agencyId)} /></div></>;
 }

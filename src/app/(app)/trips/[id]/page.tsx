@@ -24,9 +24,9 @@ export default async function Trip({ params }: { params: Promise<{ id: string }>
   return (
     <>
       <div className="head">
-        <div><h1>{q.title}</h1><p className="muted">{c.name}{c.phone && `, ${c.phone}`}. {date(q.start_date)}, {duration(q.nights)}, {party(q.adults, q.children)}.</p></div>
+        <div><h1 title={q.title}>{q.title}</h1><p className="muted">{c.name}{c.phone && `, ${c.phone}`}. {date(q.start_date)}, {duration(q.nights)}, {party(q.adults, q.children)}.</p></div>
         <div className="row">
-          <a className="btn quiet" href={`/trips/${id}/pdf?download=1`}>Download PDF</a>
+          <a className="btn quiet" href={`/trips/${id}/pdf?download=1`}><span className="wide-only">Download&nbsp;</span>PDF</a>
           {!invoice && <Link className="btn quiet" href={`/trips/${id}/edit`}>Edit trip</Link>}
           {invoice ? <Link className="btn go" href={`/invoices/${invoice.id}`}>Invoice {invoice.number}</Link>
             : q.status === 'accepted' ? <ActionButton className="btn go" action={makeInvoice.bind(null, id)} go="/invoices/" busy="Making it">Make the invoice</ActionButton>
