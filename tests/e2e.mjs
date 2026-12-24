@@ -3,14 +3,15 @@
 import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
-const { chromium } = createRequire(import.meta.url)('playwright');
+const { chromium, devices } = createRequire(import.meta.url)('playwright');
 const base = process.env.BASE_URL ?? 'http://localhost:3100', out = 'tests/output/';
 const run = Date.now().toString(36), mail = (n) => `${n}-${run}@example.com`, PASS = 'long-enough-1';
+const phone = process.env.DEVICE ? devices[process.env.DEVICE] : null; // DEVICE='Pixel 7' runs it all as a phone
 mkdirSync(out, { recursive: true });
 const browser = await chromium.launch();
 const errors = [];
 async function login(email, password) {
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const ctx = await browser.newContext(phone ?? { viewport: { width: 1280, height: 800 } });
   const p = await ctx.newPage();
   p.setDefaultTimeout(12000);
   p.on('pageerror', (e) => errors.push(`${email}: ${e.message}`));
@@ -68,7 +69,7 @@ try {
   const cost = 3517 * 2 + 2213 + 3819 * 4, net = cost + 300 + 800, pack = net + Math.round(net * 0.1), total = Math.round(pack * 1.05);
   const rs = (n) => '₹' + n.toLocaleString('en-IN');
   assert.equal(await buildTrip(owner, `Ravi ${run}`, hotel), rs(total));
-  assert.match(await owner.locator('.summary').innerText(), new RegExp(rs(cost).replace(',', ',?')));
+  if (!phone) assert.match(await owner.locator('.summary').innerText(), new RegExp(rs(cost).replace(',', ',?')));
   await owner.screenshot({ path: out + 'builder.png', fullPage: true });
   step(`owner sees the full breakdown: cost ${rs(cost)}, total ${rs(total)}`);
 

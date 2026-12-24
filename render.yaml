@@ -1,0 +1,18 @@
+# Render reads this file when you choose New > Blueprint and pick this repository.
+# The database is separate (Neon or any Postgres). Run `npm run setup` against it once.
+services:
+  - type: web
+    name: ghar-beyond-crm
+    runtime: node
+    region: singapore
+    plan: free # sleeps when unused; a paid plan stays awake
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /login
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        sync: false # Render asks for it
+      - key: GEMINI_API_KEY
+        sync: false

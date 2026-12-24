@@ -16,7 +16,7 @@ export default async function UploadPage() {
       {uploads.some((u) => u.status === 'reading' && !u.stuck) && <Refresher />}
       <div className="head"><div><h1>Upload a rate sheet</h1><p className="muted">Hotels, vehicles, activities and old itineraries. Gemini reads the file, then you check it. Nothing is saved before that.</p></div></div>
       <ActionForm action={uploadSheet} submit="Upload and read" busy="Uploading" go="/rates/uploads/">
-        <Text label="File" name="file" type="file" required accept=".pdf,.png,.jpg,.jpeg,.webp,.xlsx,.csv,.txt" hint="PDF, photo, Excel (.xlsx) or CSV, up to 15 MB." />
+        <Text label="File" name="file" type="file" required accept="image/jpeg,image/png,image/webp,application/pdf,.pdf,.xlsx,.csv,.txt" hint="PDF, photo, Excel (.xlsx) or CSV, up to 15 MB." />
       </ActionForm>
       <section className="section"><h2>Find sightseeing for a place</h2>
         <ActionForm action={suggest} submit="Find places" busy="Starting" go="/rates/uploads/">

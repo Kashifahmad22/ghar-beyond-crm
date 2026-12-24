@@ -53,7 +53,8 @@ const ITEMS = list({
     room_type: SN, meal_plan: { type: 'STRING', enum: ['EP', 'CP', 'MAP', 'AP'], nullable: true }, food: { type: 'STRING', enum: ['veg', 'nonveg'], nullable: true },
     route: SN, basis: { type: 'STRING', enum: ['room_night', 'day', 'trip', 'person', 'group'] }, valid_from: SN, valid_to: SN,
     amount: { type: 'NUMBER' }, extra_adult: N, child_bed: N, child_no_bed: N, per_person_sharing: { type: 'BOOLEAN', nullable: true },
-  }, ['basis', 'amount']),
+    // Required, though they may be null: left optional, the smaller model drops them without a word.
+  }, ['basis', 'amount', 'meal_plan', 'valid_from', 'valid_to', 'extra_adult', 'child_bed', 'child_no_bed']),
 }, ['kind', 'destination', 'name', 'rates']);
 const SHEET = {
   type: 'OBJECT', required: ['items', 'packages', 'unclear'],
