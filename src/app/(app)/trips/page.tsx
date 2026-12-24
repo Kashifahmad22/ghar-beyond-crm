@@ -17,6 +17,7 @@ export default async function Trips({ searchParams }: { searchParams: Promise<{ 
   return (
     <>
       <div className="head"><h1>Trips</h1><Link className="btn go" href="/trips/new">New trip</Link></div>
+      <div className="sheet">
       <nav className="tabs" aria-label="Status">{TABS.map(([s, t]) => <Link key={s} href={href(s)} aria-current={s === status ? 'page' : undefined}>{t}</Link>)}</nav>
       <form className="filters" role="search">
         {status && <input type="hidden" name="status" value={status} />}
@@ -42,6 +43,7 @@ export default async function Trips({ searchParams }: { searchParams: Promise<{ 
           ))}</tbody>
         </table></div>
       )}
+      </div>
     </>
   );
 }

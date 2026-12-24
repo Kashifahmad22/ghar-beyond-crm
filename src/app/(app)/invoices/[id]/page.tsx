@@ -23,7 +23,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
         <div className="stack">
           {!live && <p className="note bad">This invoice is cancelled. The trip can be changed and invoiced again.</p>}
           <div className="summary" style={{ position: 'static' }}><div className="muted small">Balance due</div><div className="total">{rupees(live ? left : 0)}</div><p className="small">{rupees(paid)} received of {rupees(i.total)}</p></div>
-          {payments.length > 0 && <table><thead><tr><th>Received</th><th className="num">Amount</th></tr></thead><tbody>{payments.map((p) => <tr key={p.id}><td>{date(p.paid_on)}<div className="muted small">{[p.method, p.note].filter(Boolean).join(', ')}</div></td><td className="num">{rupees(p.amount)}</td></tr>)}</tbody></table>}
+          {payments.length > 0 && <div className="sheet"><table><thead><tr><th>Received</th><th className="num">Amount</th></tr></thead><tbody>{payments.map((p) => <tr key={p.id}><td>{date(p.paid_on)}<div className="muted small">{[p.method, p.note].filter(Boolean).join(', ')}</div></td><td className="num">{rupees(p.amount)}</td></tr>)}</tbody></table></div>}
           {live && left > 0 && <section className="section"><h2>Record a payment</h2><ActionForm key={payments.length} action={recordPayment.bind(null, id)} submit="Record payment" reset>
             <Text label="Amount, ₹" name="amount" type="number" w="w6" min={0} step="any" required /><Text label="Date" name="paid_on" type="date" w="w6" value={today()} required />
             <Select label="Paid by" name="method" w="w6" options={['UPI', 'Bank transfer', 'Cash', 'Card', 'Cheque']} /><Text label="Reference" name="note" w="w6" /></ActionForm></section>}

@@ -96,7 +96,7 @@ export function Builder({ id, initial, customerId, customers, choices, packages,
   return (
     <div className="builder">
       <form id="trip" onSubmit={(e) => { e.preventDefault(); save(); }}>
-        <section><h2 style={{ marginBottom: 'var(--s4)' }}>Customer</h2>
+        <section className="section"><h2>Customer</h2>
           <div className="fields">
             <Field label="Who is travelling" w="w6">{(fid) => <select id={fid} value={who} onChange={(e) => setWho(Number(e.target.value))}><option value={0}>New customer</option>{customers.map((c) => <option key={c.id} value={c.id}>{[c.name, c.phone].filter(Boolean).join(', ')}</option>)}</select>}</Field>
             {!who && <>

@@ -29,7 +29,7 @@ beforeEach(async () => {
   const user = async (agencyId: number, role: string, isHost: boolean): Promise<Viewer> => {
     const email = `${role}${agencyId}@example.com`;
     const id = (await one('insert into users (agency_id,name,email,password_hash,role) values ($1,$2,$3,$4,$5) returning id', [agencyId, role, email, await hashPassword('correct horse'), role]))!.id;
-    return { id, name: role, email, role: role as Viewer['role'], agencyId, agencyName: '', isHost };
+    return { id, name: role, email, role: role as Viewer['role'], agencyId, agencyName: '', isHost, color_primary: '#002b5b', color_accent: '#fb8000' };
   };
   const h = await agency(true, 10000, '10ABCDE1234F1Z5'), p = await agency(false, 5000, '');
   [host, staff, partner, partnerStaff] = [await user(h, 'owner', true), await user(h, 'staff', true), await user(p, 'owner', false), await user(p, 'staff', false)];
@@ -141,7 +141,7 @@ describe('invoices', () => {
 describe('logging in', () => {
   it('accepts the right password, whatever the case of the email', async () => {
     const token = await logIn(host.email.toUpperCase(), 'correct horse');
-    expect(await viewerFor(token!)).toMatchObject({ id: host.id, isHost: true, role: 'owner' });
+    expect(await viewerFor(token!)).toMatchObject({ id: host.id, isHost: true, role: 'owner', color_primary: '#002b5b', color_accent: '#fb8000' });
     expect(await viewerFor('made up')).toBeUndefined();
   });
   it('locks after five wrong passwords', async () => {

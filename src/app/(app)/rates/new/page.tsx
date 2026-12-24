@@ -7,5 +7,5 @@ export default async function NewItem({ searchParams }: { searchParams: Promise<
   const v = await requireOwner();
   const { kind: k } = await searchParams;
   const kind = k === 'vehicle' || k === 'activity' ? k : 'hotel';
-  return <><div className="head"><h1>Add {kind === 'activity' ? 'an activity' : `a ${kind}`}</h1></div><ItemForm id={null} initial={blankItem(kind)} destinations={await destinationsOf(v.agencyId)} /></>;
+  return <><div className="head"><h1>Add {kind === 'activity' ? 'an activity' : `a ${kind}`}</h1></div><div className="sheet"><ItemForm id={null} initial={blankItem(kind)} destinations={await destinationsOf(v.agencyId)} /></div></>;
 }

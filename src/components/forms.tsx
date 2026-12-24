@@ -7,8 +7,8 @@ import { shrinkPhoto } from '@/lib/shrink';
 type Outcome = Result<{ id?: number }>;
 
 /** Keeps what was typed when the server says no. */
-export function ActionForm({ action, submit, busy, children, reset, go, maxMb, className = 'fields' }: {
-  action: (f: FormData) => Promise<Outcome>; submit: string; busy?: string; children: ReactNode; reset?: boolean; go?: string; maxMb?: number; className?: string;
+export function ActionForm({ action, submit, busy, children, reset, go, maxMb, className = 'fields', tone = '' }: {
+  action: (f: FormData) => Promise<Outcome>; submit: string; busy?: string; children: ReactNode; reset?: boolean; go?: string; maxMb?: number; className?: string; tone?: string;
 }) {
   const [pending, start] = useTransition();
   const [result, setResult] = useState<Outcome>();
@@ -40,7 +40,7 @@ export function ActionForm({ action, submit, busy, children, reset, go, maxMb, c
     <form ref={form} onSubmit={onSubmit} className="stack">
       <div className={className}>{children}</div>
       <Message result={result} />
-      <button className="btn" disabled={pending} aria-busy={pending}>{pending ? (busy ?? 'Saving') : submit}</button>
+      <button className={`btn ${tone}`} disabled={pending} aria-busy={pending}>{pending ? (busy ?? 'Saving') : submit}</button>
     </form>
   );
 }
@@ -70,9 +70,6 @@ export function Field({ label, w = 'w12', hint, children }: { label: string; w?:
   const id = useId();
   return <div className={`field ${w}`}><label htmlFor={id}>{label}</label>{children(id)}{hint && <span className="hint">{hint}</span>}</div>;
 }
-/** Exists because a page rendered on the server cannot hand Field a function. */
-export const Color = ({ label, name, value }: { label: string; name: string; value: string }) =>
-  <Field label={label} w="w6">{(id) => <input id={id} type="color" name={name} defaultValue={value} />}</Field>;
 export function Text({ label, name, value, w, type = 'text', hint, required, area, ...rest }: {
   label: string; name: string; value?: string | number; w?: string; type?: string; hint?: string; required?: boolean; area?: boolean; [k: string]: unknown;
 }) {

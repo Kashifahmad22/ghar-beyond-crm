@@ -1,3 +1,4 @@
+import { currentBrand } from './brand';
 import { one, type Db } from './db';
 import { DEFAULT_RULES } from './pricing';
 import type { PricingRules } from './types';
@@ -9,7 +10,7 @@ export type Agency = {
   terms: string; cancellation: string; documents: string; payment_details: string; quote_prefix: string; invoice_prefix: string;
 };
 export async function getAgency(id: number, db?: Db): Promise<Agency> {
-  const a = (await one<Agency>('select * from agencies where id = $1', [id], db))!;
+  const a = currentBrand((await one<Agency>('select * from agencies where id = $1', [id], db))!);
   return { ...a, pricing: { ...DEFAULT_RULES, ...a.pricing, markup: { ...DEFAULT_RULES.markup, ...a.pricing.markup } } };
 }
 /** GST may be charged only by a registered business. */

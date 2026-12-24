@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { saveBrand, savePricing, saveTexts } from '@/actions/admin';
-import { ActionForm, Color, Select, Text } from '@/components/forms';
+import { ActionForm, Select, Text } from '@/components/forms';
+import { LogoColours } from '@/components/logo-colours';
 import { getAgency, STATES } from '@/lib/agency';
 import { requireOwner } from '@/lib/session';
 import type { Adjust } from '@/lib/types';
@@ -15,18 +16,17 @@ export default async function Settings({ searchParams }: { searchParams: Promise
     <Select label="Counted as" name={`${key}_type`} w="w6" value={x.type} options={[['flat', `₹ ${unit}`], ['percent', '% of the rate']]} /></>;
   const missing = [!a.gstin && 'GSTIN, so GST is not added yet', !a.state && 'State', !a.cancellation && 'Cancellation policy', !a.terms && 'Terms and conditions', !a.payment_details && 'Payment details'].filter(Boolean);
   return (
-    <div className="narrow">
+    <>
       <div className="head"><h1>Settings</h1></div>
+      <div className="sheet narrow">
       {missing.length > 0 && <div className="note warn" style={{ marginBottom: 'var(--s5)' }}><p className="strong">Still empty</p><ul>{missing.map((m) => <li key={String(m)}>{m}</li>)}</ul></div>}
       <nav className="tabs" aria-label="Settings">{TABS.map(([t, l]) => <Link key={t} href={`/settings?tab=${t}`} aria-current={t === tab ? 'page' : undefined}>{l}</Link>)}</nav>
       {tab === 'brand' && <ActionForm key="b" action={saveBrand} submit="Save brand">
         <Text label="Company name" name="name" w="w6" value={a.name} required /><Text label="Tagline" name="tagline" w="w6" value={a.tagline} />
         <Text label="Phone" name="phone" w="w6" value={a.phone} /><Text label="Email" name="email" w="w6" value={a.email} /><Text label="Website" name="website" w="w6" value={a.website} />
         <Select label="State" name="state" w="w6" value={a.state} options={['', ...STATES]} /><Text label="Address" name="address" value={a.address} />
-        <Text label="Logo" name="logo" type="file" w="w6" accept="image/png,image/jpeg" hint={a.logo ? 'A logo is set. Choose a file to replace it.' : 'PNG or JPG, up to 2 MB.'} />
         <Text label="Prefix for numbers" name="quote_prefix" w="w6" value={a.quote_prefix} maxLength={5} hint="GB gives GB-2026-0001." />
-        <Color label="Main colour" name="color_primary" value={a.color_primary} />
-        <Color label="Accent colour" name="color_accent" value={a.color_accent} />
+        <LogoColours hasLogo={!!a.logo} primary={a.color_primary} accent={a.color_accent} />
       </ActionForm>}
       {tab === 'pricing' && <ActionForm key="p" action={savePricing} submit="Save pricing">
         <p className="w12 field muted">Markup is added to every actual rate before anyone else sees a price. {v.isHost && 'Other agencies are charged your rate plus this markup.'}</p>
@@ -40,6 +40,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
         <Text label="Documents to carry" name="documents" value={a.documents} area /><Text label="Cancellation policy" name="cancellation" value={a.cancellation} area /><Text label="Terms and conditions" name="terms" value={a.terms} area rows={8} />
         <Text label="Payment details on the invoice" name="payment_details" value={a.payment_details} area hint="Bank account or UPI ID." />
       </ActionForm>}
-    </div>
+      </div>
+    </>
   );
 }

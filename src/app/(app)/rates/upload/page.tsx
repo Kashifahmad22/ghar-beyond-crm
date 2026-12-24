@@ -14,9 +14,10 @@ export default async function UploadPage() {
   const v = await requireOwner();
   const [uploads, destinations] = await Promise.all([listUploads(v.agencyId), destinationsOf(v.agencyId)]);
   return (
-    <div className="narrow">
+    <>
       {uploads.some((u) => u.status === 'reading' && !u.stuck) && <Refresher />}
       <div className="head"><div><h1>Upload a rate sheet</h1><p className="muted">Hotels, vehicles, activities and old itineraries. Gemini reads the file, then you check it. Nothing is saved before that.</p></div></div>
+      <div className="sheet narrow">
       <ActionForm action={uploadSheet} submit="Upload and read" busy="Uploading" go="/rates/uploads/" maxMb={MAX_MB}>
         <Text label="File" name="file" type="file" required accept="image/jpeg,image/png,image/webp,application/pdf,.pdf,.xlsx,.csv,.txt" hint={`PDF, Excel (.xlsx) or CSV, up to ${MAX_MB} MB. Large photos are made smaller for you.`} />
       </ActionForm>
@@ -31,6 +32,7 @@ export default async function UploadPage() {
         <tbody>{uploads.map((u) => <tr key={u.id}><td><Link href={`/rates/uploads/${u.id}`}>{u.name}</Link></td><td><span className={`status ${u.stuck ? 'failed' : u.status}`}>{u.stuck ? 'Not read' : LABEL[u.status]}</span></td>
           <td className="num"><ActionButton className="link bad" action={removeUpload.bind(null, u.id)} confirm={`Remove ${u.name}? Rates already saved from it stay.`}>Remove</ActionButton></td></tr>)}</tbody>
       </table></div></section>}
-    </div>
+      </div>
+    </>
   );
 }

@@ -8,7 +8,7 @@ create table if not exists agencies (
   phone text not null default '', email text not null default '', website text not null default '',
   address text not null default '', state text not null default '', gstin text not null default '',
   logo bytea, logo_mime text,
-  color_primary text not null default '#0b1f33', color_accent text not null default '#f28c38',
+  color_primary text not null default '#002b5b', color_accent text not null default '#fb8000',
   gst_rate numeric(5,2) not null default 5, sac text not null default '998555',
   pricing jsonb not null default '{}',
   terms text not null default '', cancellation text not null default '', documents text not null default '',

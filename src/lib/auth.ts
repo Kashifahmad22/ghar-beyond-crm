@@ -6,7 +6,7 @@ import type { Role } from './types';
 const derive = promisify(scrypt) as (p: string, s: Buffer, n: number) => Promise<Buffer>;
 export const SESSION_DAYS = 30;
 
-export type Viewer = { id: number; name: string; email: string; role: Role; agencyId: number; agencyName: string; isHost: boolean };
+export type Viewer = { id: number; name: string; email: string; role: Role; agencyId: number; agencyName: string; isHost: boolean; color_primary: string; color_accent: string };
 export const isOwner = (v: Viewer) => v.role === 'owner';
 export const isHostOwner = (v: Viewer) => v.isHost && v.role === 'owner';
 
@@ -45,7 +45,7 @@ export const logOut = (token: string) => many('delete from sessions where token_
 
 export const viewerFor = (token: string) =>
   one<Viewer>(
-    `select u.id, u.name, u.email, u.role, a.id as "agencyId", a.name as "agencyName", a.is_host as "isHost"
+    `select u.id, u.name, u.email, u.role, a.id as "agencyId", a.name as "agencyName", a.is_host as "isHost", a.color_primary, a.color_accent
      from sessions s join users u on u.id = s.user_id join agencies a on a.id = u.agency_id
      where s.token_hash = $1 and s.expires_at > now() and u.active and a.active`, [hashToken(token)]);
 

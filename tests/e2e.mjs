@@ -126,7 +126,8 @@ try {
     assert.doesNotMatch(text, /did not load|not here/, `${path} is broken`); assert.ok(text.length > 20, `${path} is empty`);
   }
   await owner.goto(base + '/settings');
-  await owner.setInputFiles('[name=logo]', 'assets/logo.png'); await owner.click('text=Save brand'); await owner.waitForSelector('.note.good');
+  await owner.setInputFiles('[name=logo]', 'assets/logo.png'); await owner.waitForSelector('text=were read from this logo');
+  console.log('    colours read from the logo: ' + await owner.inputValue('[name=color_primary]') + ' ' + await owner.inputValue('[name=color_accent]')); await owner.click('text=Save brand'); await owner.waitForSelector('.note.good');
   await owner.goto(base + '/settings?tab=texts'); await owner.click('text=Save texts'); await owner.waitForSelector('.note.good');
   step('every page opens, and each settings tab saves');
 

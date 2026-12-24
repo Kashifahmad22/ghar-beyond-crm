@@ -14,7 +14,7 @@ export function PackageForm({ id, initial }: { id: number | null; initial: P }) 
   const days = Array.from({ length: p.nights + 1 }, (_, n) => p.days[n] ?? { title: '', description: '' });
   const up = (n: number, patch: Partial<Day>) => setP({ ...p, days: days.map((d, i) => (i === n ? { ...d, ...patch } : d)) });
   return (
-    <form className="stack narrow" onSubmit={(e) => { e.preventDefault(); start(async () => { const r = await savePackageForm(id, { ...p, days }); setResult(r); if (r.ok) router.push('/packages'); }); }}>
+    <form className="stack" onSubmit={(e) => { e.preventDefault(); start(async () => { const r = await savePackageForm(id, { ...p, days }); setResult(r); if (r.ok) router.push('/packages'); }); }}>
       <div className="fields">
         <Field label="Title" w="w6">{(f) => <input id={f} required value={p.title} onChange={(e) => setP({ ...p, title: e.target.value })} />}</Field>
         <Field label="Destination" w="w4">{(f) => <input id={f} required value={p.destination} onChange={(e) => setP({ ...p, destination: e.target.value })} />}</Field>
